@@ -29,7 +29,7 @@ const emptyData = {
  * ReleaseParser - A library for parsing scene release names.
  *
  * @author Wellington Estevo
- * @version 1.6.2
+ * @version 1.8.0
  *
  * @module ReleaseParser
  * @param {string} [releaseName] - Original release name.
@@ -228,44 +228,27 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		let regex = toRegExp( '/[._(-]' + patterns.REGEX_DATE + '[._)-]/i' )
 		let matches = releaseName.match( regex )
 
-		let day, month, year, temp
+		let day, month, year
 
 		if ( matches )
 		{
-			// Date formats: 21.09.16 (default) / 16.09.2021 / 2021.09.16 / 09.16.2021
-			year = parseInt( matches[1] )
-			month = parseInt( matches[2] )
-			day = parseInt( matches[3] )
+			// Keep leading zeroes until we know which component is the year.
+			year = matches[1]
+			month = matches[2]
+			day = matches[3]
 
-			// On older Mvid releases the format is year last.
 			if ( releaseName.match( toRegExp( patterns.REGEX_DATE_MUSIC ) ) )
-			{
-				temp = year
-				year = day
-				day = temp
-			}
+				[ year, day ] = [ day, year ]
 
-			// 4 digits day (= year) would change the vars.
-			if ( day.toString().length === 4 )
-			{
-				temp = year
-				year = day
-				day = temp
-			}
+			if ( day.length === 4 )
+				[ year, day ] = [ day, year ]
 
-			// Month > 12 means we swap day and month (16.09.2021)
-			// What if day and month are <= 12?
-			// Then it's not possible to get the right order, so date could be wrong.
 			if ( month > 12 )
-			{
-				temp = day
-				day = month
-				month = temp
-			}
+				[ month, day ] = [ day, month ]
 
-			// Expand short years before constructing a local calendar date.
-			if ( year < 100 )
-				year += year <= new Date().getFullYear() % 100 ? 2000 : 1900
+			// Match PHP's two-digit year range of 1970–2069.
+			if ( year.length === 2 )
+				year = ( year <= 69 ? 2000 : 1900 ) + Number( year )
 		}
 		else
 		{
@@ -277,17 +260,55 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 			matches = releaseNameCleaned.match( toRegExp( '/[._-]' + pattern + '[._-]/i' ) )
 			if ( !matches ) return
 
-			day = Number( matches[1] || matches[3] || matches[5] || 1 )
-			year = Number( matches[4] )
-			month = Number( Object.keys( patterns.MONTHS ).find( key =>
+			day = matches[1] || matches[3] || matches[5] || 1
+			year = matches[4]
+			month = Object.keys( patterns.MONTHS ).find( key =>
 				new RegExp( patterns.MONTHS[ key ], 'i' ).test( matches[2] )
-			) )
+			)
 		}
 
-		// JavaScript rolls invalid dates into the next month, e.g. February 30.
+		setDate( Number( year ), Number( month ), Number( day ) )
+	}
+
+	const setDate = ( year, month, day ) =>
+	{
+		// Reject calendar rollovers and clear any earlier guess for an invalid concert date.
 		const date = new Date( year, month - 1, day )
-		if ( date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day )
-			set( 'date', date )
+		const valid = date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
+		set( 'date', valid ? date : null )
+	}
+
+	const parseMusicDate = () =>
+	{
+		const year = get( 'year' )
+		if ( !Number.isInteger( year ) || releaseName.match( toRegExp( patterns.REGEX_DATE_MUSIC ) ) ) return
+
+		// A later release year disambiguates a short concert date, including 00.
+		const matches = releaseName.match( new RegExp( '[._-]' + patterns.REGEX_DATE + '(?=[._-](?:.*-)?' + year + '-)' ) )
+		if ( !matches ) return
+
+		const [ , first, second, third ] = matches
+		if ( first.length !== 2 || third.length !== 2 ) return
+
+		const shortYear = String( year ).slice( -2 )
+		if ( third === shortYear )
+		{
+			// Prefer MM-DD-YY when either order is possible.
+			const [ month, day ] = first > 12 ? [ second, first ] : [ first, second ]
+			setDate( year, Number( month ), Number( day ) )
+		}
+		else if ( first === shortYear )
+		{
+			setDate( year, Number( second ), Number( third ) )
+		}
+	}
+
+	const cleanupMusicAudio = () =>
+	{
+		// A track such as 3-2-1 can mimic an audio channel layout.
+		const channels = releaseName.match( /-\d+-(\d)-(\d)-/ )
+		if ( channels && get( 'audio' ) === channels[1] + '.' + channels[2] )
+			set( 'audio', null )
 	}
 
 	/**
@@ -1009,18 +1030,33 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 			// Search and replace pattern in regex pattern for better matching
 			regexPattern = cleanupPattern( releaseName, regexPattern, [ 'audio', 'flags', 'format', 'group', 'language', 'source' ] )
 
-			// Special check for date:
-			// If date is inside brackets with more words, it's part of the title.
-			// If not, then we should consider and replace the regex date patterns inside the main regex pattern.
-			if ( ! releaseNameCleaned.match( toRegExp( patterns.REGEX_DATE_MUSIC ) ) )
+			// Descriptive dates in parentheses stay in the title.
+			if ( !releaseNameCleaned.match( toRegExp( patterns.REGEX_DATE_MUSIC ) ) )
+			{
+				if ( type === 'music' && has( 'date' ) )
+				{
+					// Keep the artist separator and the venue after a concert date.
+					releaseNameCleaned = releaseNameCleaned.replace( new RegExp( '[._-]' + patterns.REGEX_DATE + '[._-]' ),
+						match => match[0] === '-' && match.endsWith( '_' ) ? '_-_' : match[0] )
+				}
 				regexPattern = cleanupPattern( releaseName, regexPattern, [ 'regex_date', 'regex_date_monthname', 'year' ] )
+			}
 
 			// Match title
 			matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 
-			if ( matches )
+			if ( matches && type === 'music' )
 			{
-				// Full match
+				title = matches[1].replace( /-+$/, '' )
+				const parts = title.match( patterns.REGEX_MUSIC_ARTIST )
+				if ( parts )
+				{
+					title = parts[1]
+					titleExtra = parts[2].replace( patterns.REGEX_MUSIC_CATALOGUE, '' )
+				}
+			}
+			else if ( matches )
+			{
 				title = matches[1]
 
 				// Split the title in the respective parts
@@ -1450,6 +1486,17 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 
 		let releaseNameCleaned = releaseName
 
+		// Normalize mixed separators only for the current matching pass.
+		if ( type === 'source' )
+			releaseNameCleaned = releaseNameCleaned.replace( /-PROMO[._]/gi, '-PROMO-' )
+
+		if ( type === 'flags' )
+		{
+			releaseNameCleaned = releaseNameCleaned
+				.replace( /[._]((?:SPECIAL|DELUXE)[._-]EDITION)-/gi, '-$1-' )
+				.replace( /-((?:SPECIAL|DELUXE)[._-]EDITION)[._]/gi, '-$1-' )
+		}
+
 		// Loop all attributes
 		for ( const attrKey in attribute )
 		{
@@ -1484,8 +1531,9 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 				// Some special flags
 				if ( type === 'flags' )
 				{
-					// Special flags that should only match if followed by specific information
+					// Resolve metadata placeholders in flag patterns.
 					if (
+						attrKey === 'Promo' ||
 						attrKey === 'Final' ||
 						attrKey === 'New' ||
 						attrKey === 'V2' ||
@@ -2023,7 +2071,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 					} )
 
 					// Replace found values in regex pattern
-					regexPattern = regexPattern.replace( '%' + information + '%', values )
+					regexPattern = regexPattern.replaceAll( '%' + information + '%', values )
 				}
 			}
 		} )
@@ -2262,6 +2310,12 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		parseLanguage()			// Language (2nd time)
 
 		parseType( section )
+		if ( get( 'type' ) === 'Music' )
+		{
+			parseMusicDate()
+			cleanupMusicAudio()
+		}
+
 		parseTitle()			// Title and extra title
 		parseCountry()			// Parse country
 		cleanupAttributes()

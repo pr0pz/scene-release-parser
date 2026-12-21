@@ -1,0 +1,4 @@
+interface:
+  display_name: "Code Review"
+  short_description: "Parser auf Logik, Sicherheit und Regressionen prüfen"
+  default_prompt: "Prüfe mit $code-review die aktuellen JS-Änderungen vor dem Release und zeige die einfachsten nötigen Korrekturen, ohne Dateien zu ändern."

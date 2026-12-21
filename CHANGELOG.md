@@ -2,6 +2,20 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.8.0 - 2026-12-21
+
+### Added
+
+- Added support for the French language code `FR` and Deluxe, Special and Limited Edition tags.
+- Added a read-only `$code-review` skill and checks that each commit matches the approved changes and message.
+
+### Fixed
+
+- Split hyphenated artist names from music titles, preserve numeric titles like `3-2-1` and exclude trailing catalogue numbers.
+- Short concert dates now use the release year. Venues and dates in descriptive parentheses stay in the title.
+- Two-digit years now map to 1970–2069 to match the PHP parser.
+- Improved CD and web single detection and preserved the `Promo` flag alongside the source.
+
 ## 1.7.0 - 2026-12-21
 
 ### Added

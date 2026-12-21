@@ -32,20 +32,37 @@ Run each step separately and stop on error. Extract the staged notes with the bu
 ```sh
 notes=$(mktemp)
 node .agents/skills/publish/scripts/release-notes.js "$base" "$version" > "$notes"
+```
+
+## 4. Show the complete commit message and wait
+
+Use only the exact version tag (`vX.Y.Z`) as the commit subject. Follow it with one blank line and the complete release notes. Describe breaking changes in the notes.
+
+```sh
+parent=$(git rev-parse HEAD)
+tree=$(git write-tree)
 message=$(mktemp)
 printf '%s\n\n' "$tag" > "$message"
 cat "$notes" >> "$message"
+message_id=$(git hash-object "$message")
 cat "$message"
 ```
 
-Show the entire commit message in chat. Wait for explicit approval before committing. Keep the subject equal to the version tag and the body identical to the notes.
+Retain the parent, tree and message hashes across the pause. Show the entire message verbatim in a fenced block in chat, including the subject, blank line and body. A preview ends here. Ask for explicit approval of each exact commit and wait for the reply. Obtain separate approval for publication before pushing or publishing.
 
-## 4. Commit and tag
+If the user requests changes, revise the proposal and show it again. Keep the changelog and notes in sync. Repeat affected checks and obtain fresh approval if the message, release tree or parent changes.
 
-Verify the staged changes and message still match the approved proposal. If they changed, repeat the affected checks and request approval again.
+## 5. Commit the approved message and tag
+
+Resume with the same release index. Verify the approved parent, tree and message before committing. If temporary files are gone, reconstruct them from the reviewed data and verify an exact match. Stop on any mismatch.
 
 ```sh
+test "$(git rev-parse HEAD)" = "$parent"
+test "$(git write-tree)" = "$tree"
+test "$(git hash-object "$message")" = "$message_id"
+tail -n +3 "$message" | cmp - "$notes"
 git commit --cleanup=verbatim -F "$message"
+test "$(git rev-parse 'HEAD^{tree}')" = "$tree"
 git show -s --format=format:%B HEAD | cmp - "$message"
 git show --stat -1
 git tag "$tag" HEAD
@@ -53,7 +70,7 @@ git tag "$tag" HEAD
 
 Stop here for a local release.
 
-## 5. Publish and verify
+## 6. Publish and verify
 
 - Push the reviewed branch and only the approved lightweight tags. Verify each remote ref with `git ls-remote` before publishing.
 - For GitHub, use `gh release create "$tag" --verify-tag --title "$tag" --notes-file "$notes"` and verify the tag, title, body, URL and published status with `gh release view`.
