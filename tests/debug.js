@@ -18,8 +18,8 @@ if ( release === '--file' )
 			lineNumber++
 			if ( !line.trim() ) continue
 
-			console.log( lineNumber + ' > ' + line )
-			console.log( parser.parse( line, section ).toString() + '\n' )
+			console.log( `${lineNumber} > ${line}` )
+			console.log( `${parser.parse( line, section ).toString()}\n` )
 		}
 	}
 	catch ( error )

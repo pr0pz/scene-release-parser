@@ -20,11 +20,11 @@ if ( pkg.name !== 'release-parser' || pkg.version !== version )
 	fail( 'Check the package name and version in package.json.' )
 
 const changed = git( 'diff', '--cached', '--no-renames', '--name-only', '--diff-filter=AMT', '-z',
-	'refs/tags/' + base, '--', 'ReleaseParser.js', 'ReleasePatterns.js', 'cli.js', 'index.d.ts' )
+	`refs/tags/${base}`, '--', 'ReleaseParser.js', 'ReleasePatterns.js', 'cli.js', 'index.d.ts' )
 for ( const path of changed.split( '\0' ).filter( Boolean ) )
 {
-	const match = git( 'show', ':' + path ).match( /^[ \t]*\*[ \t]+@version[ \t]+(\S+)/m )
-	if ( match?.[1] !== version ) fail( 'Expected @version ' + version + ' in ' + path + '.' )
+	const match = git( 'show', `:${path}` ).match( /^[ \t]*\*[ \t]+@version[ \t]+(\S+)/m )
+	if ( match?.[1] !== version ) fail( `Expected @version ${version} in ${path}.` )
 }
 
 const [ , current = '', ...older ] = git( 'show', ':CHANGELOG.md' ).split( /^## /m )
@@ -32,8 +32,8 @@ const [ heading, ...lines ] = current.split( '\n' )
 const notes = lines.join( '\n' ).trim()
 const number = heading.match( /^(\S+) - \d{4}-\d{2}-\d{2}$/ )?.[1]
 if ( number !== version || !notes )
-	fail( 'Expected a nonempty first changelog entry headed ## ' + version + ' - YYYY-MM-DD.' )
+	fail( `Expected a nonempty first changelog entry headed ## ${version} - YYYY-MM-DD.` )
 if ( older.some( section => section.split( /\s/ )[0] === version ) )
-	fail( 'Duplicate changelog entry for ' + version + '.' )
+	fail( `Duplicate changelog entry for ${version}.` )
 
 console.log( notes )

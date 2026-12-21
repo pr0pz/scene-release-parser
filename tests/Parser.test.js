@@ -47,6 +47,6 @@ test( 'CLI reports the package version and accepts a section', () =>
 {
 	const { version } = JSON.parse( readFileSync( new URL( '../package.json', import.meta.url ), 'utf8' ) )
 	const run = ( ...args ) => execFileSync( process.execPath, [ 'cli.js', ...args ], { encoding: 'utf8' } )
-	expect( run( '--version' ).trim() ).toBe( 'v' + version )
+	expect( run( '--version' ).trim() ).toBe( `v${version}` )
 	expect( run( 'Example.Name-GRP', 'MP3' ) ).toMatch( /type: 'Music'/ )
 })
