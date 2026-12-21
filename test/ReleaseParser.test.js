@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
  * This are hand selected, at some point 'more complex' releases that need to pass the test.
  *
  * @author Wellington Estevo
- * @version 1.6.0
+ * @version 1.6.1
  */
 
 describe( 'ReleaseParser', function()
@@ -532,6 +532,13 @@ describe( 'ReleaseParser', function()
 		assert.equal( parser.get( 'type' ), 'Sports' )
 	})
 
+	it( 'TV Sports - February 29 in a non-leap year', () =>
+	{
+		const parser = ReleaseParser( 'NFL.2023.02.29.Team.A.vs.Team.B.720p.WEB-GRP', 'tv' )
+		assert.equal( parser.get( 'date' ), null )
+		assert.equal( parser.get( 'year' ), 2023 )
+	})
+
 	// Anime
 	it( 'Anime #1', () =>
 	{
@@ -686,6 +693,17 @@ describe( 'ReleaseParser', function()
 			ReleaseParser( 'Your_Pal_Bill-Plight_Of_The_Living_Dead-WEB-2017-SDRL', 'mp3' ).toString(),
 			'Artist: Your Pal Bill / Title: Plight Of The Living Dead / Group: SDRL / Year: 2017 / Source: WEB / Type: Music'
 		)
+	})
+
+	it( 'Music #15 - Multiple years in rls name', () =>
+	{
+		const parser = ReleaseParser( 'Sub_Dub-EPs_-_Original_Masters_1993-95-2001-CHR', 'mp3' )
+		assert.equal( parser.get( 'title' ), 'Sub Dub' )
+		assert.equal( parser.get( 'titleExtra' ), 'EPs - Original Masters 1993-95' )
+		assert.equal( parser.get( 'year' ), 2001 )
+		assert.equal( parser.get( 'date' ), null )
+		assert.equal( parser.get( 'episode' ), null )
+		assert.equal( parser.get( 'type' ), 'Music' )
 	})
 
 	// EBook

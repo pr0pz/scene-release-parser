@@ -27,7 +27,7 @@ const emptyData = {
  * ReleaseParser - A library for parsing scene release names.
  *
  * @author Wellington Estevo
- * @version 1.6.0
+ * @version 1.6.1
  *
  * @module ReleaseParser
  * @param {string} [releaseName] - Original release name.
@@ -226,7 +226,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		let regex = toRegExp( '/[._(-]' + patterns.REGEX_DATE + '[._)-]/i' )
 		let matches = releaseName.match( regex )
 
-		let [ day, month, year, temp, date ] = ''
+		let day, month, year, temp
 
 		if ( matches )
 		{
@@ -261,89 +261,31 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 				month = temp
 			}
 
-			// 2 digits year has to be converted to 4 digits year
-			// https://www.php.net/manual/en/datetime.createfromformat.php (y)
-			if ( year.toString().length === 2 )
-			{
-				// If year <= this year, it's in the 2000's
-				year = year <= ( new Date().getFullYear().toString() ).slice( -2 ) ? '20' + year : '19' + year
-			}
-
-			// Build date string
-			date = year + '-' + month + '-' + day
-
-			// Try to create datetime object
-			// No error handling if it doesn't work.
-			try
-			{
-				set( 'date', new Date( date ) )
-			}
-			catch ( err )
-			{
-				console.log( 'Datetime Error (Date): ' + date + ' / rls: ' + releaseName )
-			}
+			// Expand short years before constructing a local calendar date.
+			if ( year < 100 )
+				year += year <= new Date().getFullYear() % 100 ? 2000 : 1900
 		}
 		else
 		{
 			// Cleanup release name for better matching
 			let releaseNameCleaned = cleanup( releaseName, 'episode' )
 
-			// Put all months together
-			let allMonths = ''
-			for ( const [_key, value] of Object.entries( patterns.MONTHS ) )
-			{
-				allMonths = allMonths ? allMonths + '|' + value : value
-			}
-			// Set regex pattern
-			let regexPattern = patterns.REGEX_DATE_MONTHNAME.replace( '%monthname%', allMonths )
-			// Match day, month and year
-			matches = releaseNameCleaned.match( toRegExp( '/[._-]' + regexPattern + '[._-]/i' ) )
+			const months = Object.values( patterns.MONTHS ).join( '|' )
+			const pattern = patterns.REGEX_DATE_MONTHNAME.replace( '%monthname%', months )
+			matches = releaseNameCleaned.match( toRegExp( '/[._-]' + pattern + '[._-]/i' ) )
+			if ( !matches ) return
 
-			// If match: get last matched value (should be the right one)
-			// Day is optional, year is a must have.
-			if ( matches && matches[0] )
-			{
-				// Day, default to 1 if no day found
-				day = 1
-				if ( matches[1] ) day = matches[1]
-				else if ( matches[3] ) day = matches[3]
-				else if ( matches[5] ) day = matches[5]
-
-				// Month
-				month = matches[2]
-
-				// Year
-				year = matches[4]
-
-				// Check for month name to get right month number
-				for ( const monthNumber in patterns.MONTHS )
-				{
-					let monthPattern = patterns.MONTHS[ monthNumber ]
-
-					matches = month.match( toRegExp( '/' + monthPattern + '/i' ) )
-
-					if ( matches )
-					{
-						month = monthNumber
-						break
-					}
-				}
-
-				// Build date string
-				date = year + '-' + month + '-' + day
-
-				// Try to create datetime object
-				// No error handling if it doesn't work.
-				try
-				{
-					set( 'date', new Date( date ) )
-				}
-				catch ( err )
-				{
-					console.log( 'Datetime Error (Date): ' + date + ' / rls: ' + releaseName )
-				}
-			}
+			day = Number( matches[1] || matches[3] || matches[5] || 1 )
+			year = Number( matches[4] )
+			month = Number( Object.keys( patterns.MONTHS ).find( key =>
+				new RegExp( patterns.MONTHS[ key ], 'i' ).test( matches[2] )
+			) )
 		}
+
+		// JavaScript rolls invalid dates into the next month, e.g. February 30.
+		const date = new Date( year, month - 1, day )
+		if ( date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day )
+			set( 'date', date )
 	}
 
 	/**
@@ -2155,8 +2097,8 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		// Remove episode and season from music release, falsely parsed
 		else if ( type === 'music' )
 		{
-			if ( get( 'episode' ) ) set( 'episode', null )
-			if ( get( 'season' ) ) set( 'season', null )
+			set( 'episode', null )
+			set( 'season', null )
 		}
 		// Bookware
 		else if ( type === 'bookware' )
