@@ -313,3 +313,12 @@ test( 'A dot in the group name does not match a letter in the title', () =>
 	expect( parser.get( 'language' ) ).toBeNull()
 	expect( parser.get( 'titleExtra' ) ).toBe( 'German Ordinary' )
 })
+
+test( 'TV #20 - A numbered season on a complete NTSC disc stays TV', () =>
+{
+	const parser = ReleaseParser( 'Friends.Season.02.Disc.03.NTSC.COMPLETE.iNTERNAL.MSD-DVDR', 'TV-DVDR' )
+
+	expect( parser.get( 'season' ) ).toBe( 2 )
+	expect( parser.get( 'format' ) ).toBe( 'DVDR' )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})

@@ -2,7 +2,7 @@
  * ReleasePatterns - All needed patterns for properly parsing releases.
  *
  * @author Wellington Estevo
- * @version 1.8.0
+ * @version 1.9.0
  */
 
 // Reusable vars
@@ -43,7 +43,7 @@ const patterns =
 	// For Disc numbers: Disc1 / DVD1 / CD1 / (S01)D01
 	REGEX_DISC : regexDisc,
 	// Season pattern matches: S01E01 / 1x01 / S01D01
-	REGEX_SEASON : '/[._-](?:(?:[ST]|saison[._-]?|staffel[._-]?|temp[._-]?)(\\d+)[._-]?(?:(?:ep?|eps[._-]?|episode[._-]?|f(?:olge[._-]?)|d|di[cks][cks]|cd|dvd)\\d+)?|(\\d+)(?:x\\d+))[._-]/i',
+	REGEX_SEASON : '/[._-](?:(?:[ST]|season[._-]?(?=\\d+[._-]disc[._-]?\\d)|saison[._-]?|staffel[._-]?|temp[._-]?)(\\d+)[._-]?(?:(?:ep?|eps[._-]?|episode[._-]?|f(?:olge[._-]?)|d|di[cks][cks][._-]?|cd[._-]?|dvd[._-]?)\\d+)?|(\\d+)(?:x\\d+))[._-]/i',
 	// Basic title pattern
 	REGEX_TITLE : regexTitle,
 	// Good for Ebooks
@@ -166,8 +166,9 @@ const patterns =
 		'iTunes': [ 'iT', 'iTunes(?:HD)?' ], // (P2P)
 		'Lionsgate Play': 'LGP', // Lionsgate Play (P2P)
 		'LP': '\\d*lp', // Vinyl Album
-		'Maxi CD': [ 'cdm', 'mcd', 'maxi[._-]?single', '(?:cd[._-]?)?maxi' ], // CD Maxi
-		'Maxi Single': [ 'maxi[._-]?single|single[._-]?maxi', '(?<!cd[._-])maxi', '12.?inch' ], // Maxi Single (Vinyl) / 12 inch
+		// Keep "Maxi Singles" inside album titles.
+		'Maxi CD': [ 'cdm', 'mcd', 'maxi[._-]?single', '(?:cd[._-]?)?maxi(?![._-]singles)' ], // CD Maxi
+		'Maxi Single': [ 'maxi[._-]?single(?![a-z0-9])|single[._-]?maxi', '(?<!cd[._-])maxi(?![._-]singles)', '12[._-]?inch' ], // Maxi Single (Vinyl) / 12 inch
 		'Movies Anywhere': '(?<!(?:DTS|HD)[._-])MA', // (P2P)
 		'MP3 CD': '\\d*mp3cd',
 		'MTV Networks': 'MTV', // (P2P)
@@ -244,7 +245,7 @@ const patterns =
 		'VC1': '(?:Blu.?ray.)?VC.?1',
 		'WMV': 'WMV',
 		'MDVDR': 'MDVDR?',
-		'DVDR': [ '(?:cn|mini)?DVD-?[R59]', 'complete.(?:pal|ntsc)|(?:pal|ntsc).complete' ],
+		'DVDR': [ '(?:cn|mini)?DVD-?[R59]', '(?:complete.(?:pal|ntsc)(?:DVD[R59])?|(?:pal|ntsc).complete)' ],
 		'MBluray': '(Complete.?)?MBLURAY',
 		'Bluray': [ '(complete.?)?bluray', 'bd\\d+' ],
 		'MViD': 'MViD',

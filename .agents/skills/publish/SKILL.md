@@ -19,7 +19,11 @@ Set `base` to the previous tag, `version` to the new bare X.Y.Z and `tag="v$vers
 
 Set `package.json` to the new version. Update the file-level `@version` only in changed package sources, including the CLI and type declarations. Keep the lockfile untracked.
 
-Prepend or complete one `## X.Y.Z - YYYY-MM-DD` entry in `CHANGELOG.md` using today's date. Preserve older entries. Write concise English bullets under relevant Keep a Changelog headings. Include migration steps when usage changes and link only verified issues.
+Prepend or complete one `## X.Y.Z - YYYY-MM-DD` entry in `CHANGELOG.md` using today's date. Preserve older entries. Group English bullets under relevant Keep a Changelog headings. Link only verified issues.
+
+- Give each user-visible change one short line, as in v1.6.1 and v1.6.2. Skip implementation details.
+- Mention Node.js versions, API compatibility and migration steps only when requirements or usage change.
+- For performance claims, benchmark both JS versions with the same Node.js version, inputs and warm-up. Lead with the measured speedup and releases per second before and after. Keep the benchmark description brief.
 
 ## 3. Check the proposed release
 

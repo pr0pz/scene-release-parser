@@ -32,3 +32,11 @@ test( 'Bookware #3 - With version (update)', () =>
 	expect( parser.get( 'version' ) ).toBe( '20220706' )
 	expect( parser.get( 'type' ) ).toBe( 'Bookware' )
 })
+
+test( 'Bookware #4 - Provider prefix without a Bookware tag', () =>
+{
+	const parser = ReleaseParser( 'UDEMY.Introduction.To.PHP-KNiSO' )
+
+	expect( parser.get( 'source' ) ).toBe( 'Udemy' )
+	expect( parser.get( 'type' ) ).toBe( 'Bookware' )
+})

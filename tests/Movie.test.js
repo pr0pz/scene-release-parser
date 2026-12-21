@@ -239,3 +239,17 @@ test( 'Movies #16 - Hyphenated movie title mistaken for a music video (issue #13
 	expect( parser.get( 'audio' ) ).toEqual( [ 'Dolby Digital Plus', '5.1' ] )
 	expect( parser.get( 'type' ) ).toBe( 'Movie' )
 })
+
+test( 'Movies #17 - PAL COMPLETE before another flag', () =>
+{
+	const parser = ReleaseParser( 'Last.Orders.2001.PAL.COMPLETE.LiMiTED-PWRDVDR', 'DVDR' )
+
+	expect( parser.get( 'format' ) ).toBe( 'DVDR' )
+})
+
+test( 'Movies #18 - DVD format joined to PAL', () =>
+{
+	const parser = ReleaseParser( 'James.Bond.007.Casino.Royale.2006.DE.3DISC.GERMAN.DL.COMPLETE.PALDVD9-iNRi', 'DVDR' )
+
+	expect( parser.get( 'format' ) ).toBe( 'DVDR' )
+})

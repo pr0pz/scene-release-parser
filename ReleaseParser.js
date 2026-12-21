@@ -1,6 +1,18 @@
 import patterns from './ReleasePatterns.js'
 
+const asArray = value => Array.isArray( value ) ? value : [ value ]
 const movieSuffix = new RegExp( '\\.' + patterns.REGEX_YEAR_SIMPLE + '\\.[^-]+-\\w+$', 'i' )
+const bookwareProvider = new RegExp( '^(?:' + patterns.BOOKWARE.join( '|' ) + ')[._-]', 'i' )
+const languageTags = Object.entries( patterns.LANGUAGES ).map( ( [ code, names ] ) =>
+{
+	const aliases = asArray( names )
+	const pattern = '(?:' + aliases.join( '|' ) + ')'
+	return { code, name: aliases[0], pattern, tag: new RegExp( '[._(-]' + pattern + '[._)-]', 'i' ) }
+} )
+
+// Keep iTunes (iT) distinct from Italian (IT).
+const caseSensitive = [ 'PAL', 'OST', 'DAT Tape', 'iT' ]
+const contextualFlags = [ 'Promo', 'Final', 'New', 'V2', 'V3', 'Cover', 'Docu', 'HR', 'Vertical', 'TRAiNER' ]
 
 const emptyData = {
 	'release'		: null, // Original rls name
@@ -29,7 +41,7 @@ const emptyData = {
  * ReleaseParser - A library for parsing scene release names.
  *
  * @author Wellington Estevo
- * @version 1.8.1
+ * @version 1.9.0
  *
  * @module ReleaseParser
  * @param {string} [releaseName] - Original release name.
@@ -168,46 +180,19 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 	 */
 	const parseLanguage = () =>
 	{
-		let languageCodes = []
+		const languages = {}
+		let regexPattern
 
-		// Search and replace pattern in regex pattern for better matching
-		let regexPattern = cleanupPattern( releaseName, patterns.REGEX_LANGUAGE, [ 'audio', 'device', 'flags', 'format', 'group', 'os', 'resolution', 'source', 'year' ] )
-
-		// Loop all languages
-		for ( const languageCodeKey in patterns.LANGUAGES )
+		for ( const { code, name, pattern, tag } of languageTags )
 		{
-			asArray( patterns.LANGUAGES[ languageCodeKey ] ).forEach( name =>
-			{
-				// Insert current lang pattern
-				let newRegexPattern = toRegExp( regexPattern.replace( '%language_pattern%', name ) )
-
-				// Check for language tag (exclude "grand" for formula1 rls)
-				let matches = releaseName.match( newRegexPattern )
-
-				if ( matches )
-					languageCodes.push( languageCodeKey )
-			} )
+			// Only check the surrounding metadata for tags present in this release.
+			if ( !tag.test( releaseName ) ) continue
+			regexPattern ??= cleanupPattern( releaseName, patterns.REGEX_LANGUAGE, [ 'audio', 'device', 'flags', 'format', 'group', 'os', 'resolution', 'source', 'year' ] )
+			if ( toRegExp( regexPattern.replace( '%language_pattern%', pattern ) ).test( releaseName ) )
+				languages[ code ] = name
 		}
 
-		if ( !languageCodes ) return
-
-		let languages = {}
-
-		languageCodes.forEach( (languageCode) =>
-		{
-			// Get language name by language key
-			let language = patterns.LANGUAGES[ languageCode ]
-			// If it's an array, get the first value as language name
-			if ( Array.isArray( language ) )
-				language = patterns.LANGUAGES[ languageCode ][0]
-
-			languages[ languageCode ] = language
-		} )
-
-		// Check if lang object not empty
-		// https://stackoverflow.com/questions/679915/how-do-i-test-for-an-empty-javascript-object
-		if ( Object.keys(languages).length > 0 )
-			set( 'language', languages )
+		if ( Object.keys( languages ).length ) set( 'language', languages )
 	}
 
 	/**
@@ -431,20 +416,11 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		let source = null
 		if ( isType( 'bookware' ) )
 		{
-			patterns.BOOKWARE.every( value =>
-			{
-				let matches = get( 'release' ).match( toRegExp( '/^' + value + '[._-]/i' ) )
+			const match = releaseName.match( bookwareProvider )
+			if ( !match ) return
 
-				if ( !matches ) return true
-
-				source = trimChars( matches[0], '.' )
-
-				// If source is all uppercase = capitalize
-				if ( source === source.toUpperCase() )
-					source = capitalizeWords( source )
-
-				return false
-			})
+			source = trimChars( match[0], '.' )
+			if ( source === source.toUpperCase() ) source = capitalizeWords( source )
 		}
 		else
 		{
@@ -681,15 +657,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 			if ( releaseName.match( /[._(-]bookware[._)-]/i ) )
 				return true
 
-			let isBookware = false
-			patterns.BOOKWARE.forEach( value =>
-			{
-				let pattern = toRegExp( '/^' + value + '[._-]/i' )
-				if ( releaseName.match( pattern ) )
-					isBookware = true
-			})
-
-			return isBookware
+			return bookwareProvider.test( releaseName )
 		}
 		else if ( type === 'music' )
 		{
@@ -1411,7 +1379,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 	 */
 	const parseAttribute = ( attribute, type = '' ) =>
 	{
-		let attributeKeys = []
+		const attributeKeys = []
 
 		let releaseNameCleaned = releaseName
 
@@ -1426,113 +1394,45 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 				.replace( /-((?:SPECIAL|DELUXE)[._-]EDITION)[._]/gi, '-$1-' )
 		}
 
-		// Loop all attributes
+		const lowerName = releaseNameCleaned.toLowerCase()
 		for ( const attrKey in attribute )
 		{
-			asArray( attribute[ attrKey ] ).forEach( pattern =>
+			for ( let pattern of asArray( attribute[ attrKey ] ) )
 			{
-				// Regex flag = case Insensitive
-				let flags = 'i'
-				// Case sensitive flags/attributes
-				// The 'iT' source for iTunes needs to be case sensitive,
-				// so italian language + it as word doesn't get parsed as source = itune
-				const caseSensitive = [ 'PAL', 'OST', 'DAT Tape', 'iT' ];
-				if (
-					caseSensitive.includes( attrKey ) ||
-					caseSensitive.includes( pattern )
-				) flags = '';
+				// Skip literal tags that cannot occur in this release.
+				if ( /^[a-z0-9]+$/i.test( pattern ) && !lowerName.includes( pattern.toLowerCase() ) ) continue
 
-				// Some special flags
-				if ( type === 'flags' )
+				const flags = caseSensitive.includes( attrKey ) || caseSensitive.includes( pattern ) ? '' : 'i'
+
+				if ( type === 'flags' && contextualFlags.includes( attrKey ) )
+					pattern = cleanupPattern( releaseNameCleaned, pattern, [ 'flags', 'format', 'source', 'language', 'resolution' ] )
+
+				const suffix = '(?:-[\\w.]+){1,2}$'
+				let matches
+				if ( pattern.endsWith( '$' ) )
 				{
-					// Resolve metadata placeholders in flag patterns.
-					if (
-						attrKey === 'Promo' ||
-						attrKey === 'Final' ||
-						attrKey === 'New' ||
-						attrKey === 'V2' ||
-						attrKey === 'V3' ||
-						attrKey === 'Cover' ||
-						attrKey === 'Docu' ||
-						attrKey === 'HR' ||
-						attrKey === 'Vertical' ||
-						attrKey === 'Trainer'
-					)
-					{
-						pattern = cleanupPattern( get( 'release' ), pattern, [ 'flags', 'format', 'source', 'language', 'resolution' ] )
-					}
-				}
-
-				// All separators
-				let separators = '[._\\-]'
-				let matches, regexPattern
-
-				// Special cases: Some patterns have to match end of release name, so ignore firs regex results
-				if ( pattern.includes( '$' ) )
-				{
-					pattern = pattern.replace( '$', '' )
-					regexPattern = `/${separators}${pattern}(?:-[\\w.]+){1,2}$/${flags}`
-
-					//console.log( regexPattern )
-
-					// Check if pattern is inside release name
-					matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
+					matches = new RegExp( '[._-]' + pattern.slice( 0, -1 ) + suffix, flags ).test( releaseNameCleaned )
 				}
 				else
 				{
-					// Default regex
-					regexPattern = `/(${separators})${pattern}\\1/${flags}`
-
-					// Check if pattern is inside release name
-					matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
-
-					// Check if is last keyword before group
-					if ( !matches )
-					{
-						regexPattern = `/${separators}${pattern}(?:-[\\w.]+){1,2}$/${flags}`
-						matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
-
-						//console.log( regexPattern )
-					}
-
-					// Check with parenthesis
-					if ( !matches )
-					{
-						regexPattern = `/\\(${pattern}\\)/${flags}`
-						matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
-					}
-
-					// No? Recheck with string at end of release name
-					// - only format
-					// - separator only ._
-					// - if group is missing
+					// Match equal separators on both sides or the group suffix.
+					matches = new RegExp( '([._-])' + pattern + '(?:\\1|' + suffix + ')', flags ).test( releaseNameCleaned )
+					if ( !matches && releaseNameCleaned.includes( '(' ) )
+						matches = new RegExp( '\\(' + pattern + '\\)', flags ).test( releaseNameCleaned )
 					if ( !matches && type === 'format' )
-					{
-						regexPattern = `/[._]${pattern}$/${flags}`
-						matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
-					}
+						matches = new RegExp( '[._]' + pattern + '$', flags ).test( releaseNameCleaned )
 				}
 
-				// Yes? Return attribute array key as value
-				if ( matches && !attributeKeys.includes( attrKey ) )
+				if ( matches )
+				{
 					attributeKeys.push( attrKey )
-			})
-
-			// Stop after first source found
-			//if ( type === 'source' && attributeKeys.length > 0 )
-			//	break
+					break
+				}
+			}
 		}
 
-		// Only return if array not empty
-		if ( attributeKeys.length > 0 )
-		{
-			// Transform array to string if we have just one value
-			if ( attributeKeys.length === 1 )
-				attributeKeys = attributeKeys.join()
-
-			return attributeKeys
-		}
-		return null
+		if ( attributeKeys.length === 0 ) return null
+		return attributeKeys.length === 1 ? attributeKeys[0] : attributeKeys
 	}
 
 	/**
@@ -2001,7 +1901,6 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		parseAudio()			// For Video rls: Audio format
 		parseLanguage()			// Object with language code as key and name as value (in english)
 
-		parseSource()			// Source (2nd time, for right web source)
 		parseFlags()			// Flags (2nd time)
 		parseLanguage()			// Language (2nd time)
 
@@ -2030,7 +1929,6 @@ const toRegExp = ( pattern ) =>
 	return new RegExp( pattern.slice( 1, end ), pattern.slice( end + 1 ) )
 }
 
-const asArray = value => Array.isArray( value ) ? value : [ value ]
 const trimChars = ( text, char ) => text.replace( new RegExp( '^[' + char + ']+|[' + char + ']+$', 'g' ), '' )
 const isNumeric = ( text ) => /^\d+$/.test( text )
 const capitalizeWords = ( text ) => text.toLowerCase().replace( /\b[a-z]/g, char => char.toUpperCase() )
