@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
  * This are hand selected, at some point 'more complex' releases that need to pass the test.
  *
  * @author Wellington Estevo
- * @version 1.6.1
+ * @version 1.6.2
  */
 
 describe( 'ReleaseParser', function()
@@ -326,6 +326,19 @@ describe( 'ReleaseParser', function()
 		)
 	})
 
+	it( 'Movies #16 - Hyphenated movie title mistaken for a music video (issue #13)', () =>
+	{
+		const parser = ReleaseParser( 'Spider-Man.3.2007.1080p.BluRay.DDP.5.1.x264-GROUP', 'PRE' )
+		assert.equal( parser.get( 'type' ), 'Movie' )
+		assert.equal( parser.get( 'title' ), 'Spider-Man 3' )
+		assert.equal( parser.get( 'titleExtra' ), null )
+		assert.equal( parser.get( 'group' ), 'GROUP' )
+		assert.equal( parser.get( 'year' ), 2007 )
+		assert.equal( parser.get( 'source' ), 'Bluray' )
+		assert.equal( parser.get( 'format' ), 'x264' )
+		assert.equal( parser.get( 'resolution' ), '1080p' )
+		assert.deepEqual( parser.get( 'audio' ), [ 'Dolby Digital Plus', '5.1' ] )
+	})
 
 	// TV
 	it( 'TV #1 - Multiple episodes: 01-02', () =>

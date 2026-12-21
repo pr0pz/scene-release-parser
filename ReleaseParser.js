@@ -1,5 +1,7 @@
 import patterns from './ReleasePatterns.js'
 
+const movieSuffix = new RegExp( '\\.' + patterns.REGEX_YEAR_SIMPLE + '\\.[^-]+-\\w+$', 'i' )
+
 const emptyData = {
 	'release'		: null, // Original rls name
 	'title'			: null, // First part of title
@@ -27,7 +29,7 @@ const emptyData = {
  * ReleaseParser - A library for parsing scene release names.
  *
  * @author Wellington Estevo
- * @version 1.6.1
+ * @version 1.6.2
  *
  * @module ReleaseParser
  * @param {string} [releaseName] - Original release name.
@@ -687,7 +689,10 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		}
 		else if ( type === 'music' )
 		{
-			return /^[\w()]+-+[\w().]+-+[\w()-]+$/i.test( releaseName ) || /^VA-/i.test( releaseName )
+			if ( /^VA-/i.test( releaseName ) ) return true
+
+			// A hyphenated movie title can look like an artist and track before .YEAR.metadata-GROUP.
+			return /^[\w()]+-+[\w().]+-+[\w()-]+$/i.test( releaseName ) && !movieSuffix.test( releaseName )
 		}
 		else if ( type === 'ebook' )
 		{

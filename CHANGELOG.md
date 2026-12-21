@@ -2,6 +2,12 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.6.2 - 2026-12-21
+
+### Fixed
+
+- Fixed movies with hyphenated titles being mistaken for music videos.
+
 ## 1.6.1 - 2026-12-21
 
 ### Changed
