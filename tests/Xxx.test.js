@@ -44,3 +44,11 @@ test( 'XXX #3 - Falsely parsing Ost as musicvideo', () =>
 	expect( parser.get( 'resolution' ) ).toBe( '2160p' )
 	expect( parser.get( 'type' ) ).toBe( 'XXX' )
 })
+
+test( 'XXX #4 - VR180 with 3630p resolution', () =>
+{
+	const parser = ReleaseParser( 'VirtualTaboo.26.06.16.Boni.XXX.VR180.3630p.MP4-Narcos', 'XXX' )
+
+	expect( parser.get( 'flags' ) ).toEqual( [ 'VR180', 'XXX' ] )
+	expect( parser.get( 'resolution' ) ).toBe( '3630p' )
+})

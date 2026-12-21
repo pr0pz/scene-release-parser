@@ -51,19 +51,45 @@ test( 'Game #4 - Console disc', () =>
 
 test( 'Game - Numbered Atari console', () =>
 {
-	const parser = ReleaseParser( 'Orbit_Atari2600-GRP' )
+	const parser = ReleaseParser( 'Mr_Run_and_Jump_ATARI2600-SUXXORS', 'GAMES-CONSOLE' )
 
 	expect( parser.get( 'device' ) ).toBe( 'Atari' )
-	expect( parser.get( 'title' ) ).toBe( 'Orbit' )
+	expect( parser.get( 'title' ) ).toBe( 'Mr Run and Jump' )
 	expect( parser.get( 'type' ) ).toBe( 'Game' )
 })
 
 test( 'Game - PSV before the group identifies the console', () =>
 {
-	const parser = ReleaseParser( 'Orbit_PSV-GRP' )
+	const parser = ReleaseParser( 'Spy_Hunter_PSV-TRSI', 'PSV' )
 
 	expect( parser.get( 'device' ) ).toBe( 'Playstation Vita' )
-	expect( parser.get( 'title' ) ).toBe( 'Orbit' )
+	expect( parser.get( 'title' ) ).toBe( 'Spy Hunter' )
+})
+
+test( 'Game - Flags directly before the console stay out of the title', () =>
+{
+	const parser = ReleaseParser( 'LEGO_Movie_Videogame_DiRFiX_PROPER_PSV-TRSI', 'PSV' )
+
+	expect( parser.get( 'title' ) ).toBe( 'LEGO Movie Videogame' )
+	expect( parser.get( 'flags' ) ).toEqual( [ 'DIRFiX', 'Proper' ] )
+	expect( parser.get( 'device' ) ).toBe( 'Playstation Vita' )
+})
+
+test( 'Game - Portable stays in the title before the console', () =>
+{
+	const parser = ReleaseParser( 'Persona_3_Portable_NSW-HR', 'NSW' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Persona 3 Portable' )
+	expect( parser.get( 'flags' ) ).toEqual( [ 'Portable' ] )
+	expect( parser.get( 'device' ) ).toBe( 'Nintendo Switch' )
+})
+
+test( 'Game - Keep the edition name before a technical flag', () =>
+{
+	const parser = ReleaseParser( 'One.Piece.Unlimited.World.Red.Deluxe.Edition.PROPER.NSW-BigBlueBox', 'NSW' )
+
+	expect( parser.get( 'title' ) ).toBe( 'One Piece Unlimited World Red Deluxe Edition' )
+	expect( parser.get( 'flags' ) ).toEqual( [ 'Deluxe Edition', 'Proper' ] )
 })
 
 test( 'Game #5 - Dreamcast abbreviation DC', () =>

@@ -2,6 +2,15 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.9.3 - 2026-12-21
+
+### Fixed
+
+- Separated audiobook series and episode titles at markers such as `S1E2` ([#8](https://github.com/pr0pz/scene-release-parser/issues/8)).
+- Audiobook series with episode titles now use the labels `Series` and `Title`.
+- Game titles now omit release tags such as `DIRFIX` and `PROPER` before console names while keeping edition names.
+- Country codes are now stripped from TV titles only.
+
 ## 1.9.2 - 2026-12-21
 
 ### Fixed

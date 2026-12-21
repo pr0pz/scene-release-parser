@@ -300,14 +300,15 @@ test( 'TV #19 - Language immediately before a group with brackets', () =>
 
 test( 'Numeric title after a single episode number', () =>
 {
-	const parser = ReleaseParser( 'Show.S01E05.7.1080p.WEB-GRP', 'tv' )
+	const parser = ReleaseParser( 'Flog.It.S12E24.7.HDTV.x264-NO-NORiTE', 'TV-HD-X264' )
 
-	expect( parser.get( 'episode' ) ).toBe( 5 )
+	expect( parser.get( 'episode' ) ).toBe( 24 )
 	expect( parser.get( 'titleExtra' ) ).toBe( '7' )
 })
 
 test( 'A dot in the group name does not match a letter in the title', () =>
 {
+	// Synthetic boundary case. No matching TV release found in PreDB.
 	const parser = ReleaseParser( 'Show.S01E01.German.Ordinary.1080p-O.dinary', 'tv' )
 
 	expect( parser.get( 'language' ) ).toBeNull()
@@ -320,5 +321,20 @@ test( 'TV #20 - A numbered season on a complete NTSC disc stays TV', () =>
 
 	expect( parser.get( 'season' ) ).toBe( 2 )
 	expect( parser.get( 'format' ) ).toBe( 'DVDR' )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #21 - Title with hyphens wrongully parsed to MusicVideo', () =>
+{
+	const parser = ReleaseParser( 'Saint-Pierre.S01E10.FiNAL.FRENCH.720p.WEB.H264-HEADER', 'TV' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Saint-Pierre' )
+	expect( parser.get( 'season' ) ).toBe( 1 )
+	expect( parser.get( 'episode' ) ).toBe( 10 )
+	expect( parser.get( 'format' ) ).toBe( 'h264' )
+	expect( parser.get( 'source' ) ).toBe( 'WEB' )
+	expect( parser.get( 'resolution' ) ).toBe( '720p' )
+	expect( parser.get( 'flags' ) ).toEqual( [ 'Final' ] )
+	expect( parser.get( 'language' ) ).toEqual( { fr: 'French' } )
 	expect( parser.get( 'type' ) ).toBe( 'TV' )
 })

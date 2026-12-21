@@ -621,10 +621,10 @@ test( 'Music #64 - Four-digit day leaves the date unset', () =>
 
 test( 'Vinyl uses the album label', () =>
 {
-	const parser = ReleaseParser( 'Artist-Title-Vinyl-2000-GRP' )
+	const parser = ReleaseParser( 'Vengaboys_-_Kiss-Vinyl-1999-NBD', 'MP3-ViNYL' )
 
 	expect( parser.get( 'source' ) ).toBe( 'Vinyl' )
-	expect( parser.toString() ).toContain( 'Album: Title' )
+	expect( parser.toString() ).toContain( 'Album: Kiss' )
 })
 
 test( 'Music #65 - Maxi Singles in the album title before a CD source', () =>
@@ -648,4 +648,12 @@ test( 'Music #67 - Palomino in the title does not imply a PAL DVD', () =>
 	const parser = ReleaseParser( 'Jerry_Lee_Lewis-The_Complete_Palomino_Club_Recordings-2CD-FLAC-1989-FLACME', 'FLAC' )
 
 	expect( parser.get( 'format' ) ).toBe( 'FLAC' )
+})
+
+test( 'Music - Country code at the end of the artist name', () =>
+{
+	const parser = ReleaseParser( 'Runaways_UK-Progress-2000-CMS', 'MP3' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Runaways UK' )
+	expect( parser.get( 'country' ) ).toBeNull()
 })

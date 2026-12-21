@@ -41,7 +41,7 @@ const emptyData = {
  * ReleaseParser - A library for parsing scene release names.
  *
  * @author Wellington Estevo
- * @version 1.9.2
+ * @version 1.9.3
  *
  * @module ReleaseParser
  * @param {string} [releaseName] - Original release name.
@@ -79,7 +79,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 					{
 						case 'ebook':
 						case 'abook':
-							information = 'Author';
+							information = type === 'abook' && has( 'season' ) && has( 'episode' ) ? 'Series' : 'Author';
 							break;
 
 						case 'music':
@@ -587,7 +587,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 	 */
 	const parseCountry = () =>
 	{
-		if ( !get( 'type' ).toLowerCase() === 'tv' ) return;
+		if ( get( 'type' ) !== 'TV' ) return;
 
 		const titleWords = get( 'title' ).split( ' ' );
 		const lastElement = -1;
@@ -963,6 +963,11 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 					titleExtra = parts[2].replace( patterns.REGEX_MUSIC_CATALOGUE, '' );
 				}
 			}
+			else if ( type === 'abook' && matches?.[2] )
+			{
+				title = matches[1];
+				titleExtra = matches[3] ?? null;
+			}
 			else if ( matches )
 			{
 				title = matches[1];
@@ -1024,7 +1029,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 			regexPattern = cleanupPattern( releaseName, regexPattern, [ 'device', 'resolution', 'os' ] );
 
 			if ( type === 'game' )
-				regexPattern = cleanupPattern( releaseName, regexPattern, [ 'disc', 'language', 'source' ] );
+				regexPattern = cleanupPattern( releaseName, regexPattern, [ 'disc', 'flags', 'language', 'source' ] );
 
 			// Match title
 			matches = releaseNameCleaned.match( toRegExp( regexPattern ) );
@@ -1645,11 +1650,16 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 					break;
 
 				case 'flags':
-					// Flags are always saved as array, so loop them.
 					informationValue.forEach( ( flag ) =>
 					{
-						// Skip some flags, needed for proper software/game title regex.
-						if ( flag !== '3D' ) attributes.push( patterns.FLAGS[flag] );
+						if ( flag === '3D' ) return;
+
+						// Keep edition names in game titles without removing them from the parsed flags.
+						if ( get( 'type' ) === 'Game' && [
+							'Portable', 'Remastered', 'Complete', 'Deluxe Edition', 'Special Edition', 'Limited',
+						].includes( flag ) ) return;
+
+						attributes.push( patterns.FLAGS[flag] );
 					} );
 					break;
 

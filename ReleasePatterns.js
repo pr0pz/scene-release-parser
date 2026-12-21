@@ -2,7 +2,7 @@
  * ReleasePatterns - All needed patterns for properly parsing releases.
  *
  * @author Wellington Estevo
- * @version 1.9.1
+ * @version 1.9.3
  */
 
 // Reusable vars
@@ -67,13 +67,13 @@ const patterns = {
 		/^(VA|[a-z0-9]+(?:-(?!\d{2}-\d{2}-\d{2}_)[a-z0-9]+)+(?=_-_|--|-[a-z0-9]+_)|[a-z]-[a-z0-9]+|[a-z0-9]+-[a-z]|[^-]+?)(?:_-_|-+)(.+)$/i,
 	REGEX_MUSIC_CATALOGUE: /-\d*[A-Z]{2,}\d[A-Z0-9]*$/,
 	REGEX_TITLE_ABOOK:
-		`/^${regexTitle}[._(-]+(?:%source%[._)-]?|A(?:UDiO?)?BOOKs?|%year%|%group%|%audio%|%flags%|%format%|%language%)[._)-]/i`, // ungreedy
+		`/^${regexTitle}(?:[._-](S\\d+E\\d+)(?:[._-]${regexTitle})??)?[._(-]+(?:%source%[._)-]?|A(?:UDiO?)?BOOKs?|%year%|%group%|%audio%|%flags%|%format%|%language%)[._)-]/i`, // ungreedy
 	REGEX_TITLE_MVID:
 		`/^${regexTitle}[._(-]+(?:%source%|%year%|%group%|%audio%|%flags%|%format%|%regex_date%|%regex_date_monthname%|%language%[._)-])/i`, // ungreedy
 	// Good for general Software releases (also Games)
 	// REGEX_TITLE_APP: `/^${regexTitle}[._(-]+(?:${regexVersionText}[._)-]?\\d|%language%|%flags%|%device%|%format%|%os%|%group%|%source%)/i`, // ungreedy
 	REGEX_TITLE_APP:
-		`/^${regexTitle}[._(-]+(?:${regexVersion}|%device%|%disc%|%os%|%source%|%resolution%|%language%)[._)-]/i`, // ungreedy
+		`/^${regexTitle}[._(-]+(?:${regexVersion}|(?:(?:%flags%)[._-])*(?:%device%)|%disc%|%os%|%source%|%resolution%|%language%)[._)-]/i`, // ungreedy
 	// Bookware
 	REGEX_TITLE_BOOKWARE: `/^\\w+[._-]${regexTitle}[._(-]bookware[._)-]/i`,
 	// Good for all kind of series (also Anime)

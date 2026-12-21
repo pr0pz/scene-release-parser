@@ -7,6 +7,7 @@ test( 'Abook #1 - Title + title_extra + episode number (F04)', () =>
 
 	expect( parser.get( 'title' ) ).toBe( 'Otfried Preussler' )
 	expect( parser.get( 'titleExtra' ) ).toBe( 'Der Hotzenplotz Geht Um' )
+	expect( parser.toString() ).toContain( 'Author: Otfried Preussler / Title: Der Hotzenplotz Geht Um' )
 	expect( parser.get( 'group' ) ).toBe( 'S8' )
 	expect( parser.get( 'year' ) ).toBe( 2001 )
 	expect( parser.get( 'episode' ) ).toBe( 4 )
@@ -64,5 +65,34 @@ test( 'Abook #5', () =>
 	expect( parser.get( 'year' ) ).toBe( 2021 )
 	expect( parser.get( 'episode' ) ).toBe( 20 )
 	expect( parser.get( 'language' ) ).toEqual( { de: 'German' } )
+	expect( parser.get( 'type' ) ).toBe( 'ABook' )
+})
+
+test( 'Abook #6 - Season and episode without episode title', () =>
+{
+	const parser = ReleaseParser( 'Shan_Atci_Pontus_Bjernekull_-_Backaframaat_S1E5-AUDiOBOOK-WEB-SE-2020-OLDSWE_iNT', 'abook' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Shan Atci Pontus Bjernekull - Backaframaat' )
+	expect( parser.get( 'titleExtra' ) ).toBeNull()
+	expect( parser.get( 'season' ) ).toBe( 1 )
+	expect( parser.get( 'episode' ) ).toBe( 5 )
+	expect( parser.get( 'year' ) ).toBe( 2020 )
+	expect( parser.get( 'language' ) ).toEqual( { sv: 'Swedish' } )
+	expect( parser.get( 'source' ) ).toBe( 'WEB' )
+	expect( parser.get( 'type' ) ).toBe( 'ABook' )
+})
+
+test( 'Abook #7 - Season and episode with episode title', () =>
+{
+	const parser = ReleaseParser( 'Shan_Atci_Broderna_Teymur_-_Backaframaat_S1E2_Broederna_Teymur-AUDiOBOOK-WEB-SE-2020-OLDSWE_iNT', 'abook' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Shan Atci Broderna Teymur - Backaframaat' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Broederna Teymur' )
+	expect( parser.toString() ).toContain( 'Series: Shan Atci Broderna Teymur - Backaframaat / Title: Broederna Teymur' )
+	expect( parser.get( 'season' ) ).toBe( 1 )
+	expect( parser.get( 'episode' ) ).toBe( 2 )
+	expect( parser.get( 'year' ) ).toBe( 2020 )
+	expect( parser.get( 'language' ) ).toEqual( { sv: 'Swedish' } )
+	expect( parser.get( 'source' ) ).toBe( 'WEB' )
 	expect( parser.get( 'type' ) ).toBe( 'ABook' )
 })

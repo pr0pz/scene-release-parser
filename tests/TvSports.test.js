@@ -114,8 +114,8 @@ test( 'TV Sports #7 - PSV parsing', () =>
 
 test( 'TV Sports - February 29 in a non-leap year', () =>
 {
-	const parser = ReleaseParser( 'NFL.2023.02.29.Team.A.vs.Team.B.720p.WEB-GRP', 'tv' )
+	const parser = ReleaseParser( 'WWE.Experience.2009.02.29.PDTV.XviD-433', 'SPORTS' )
 
 	expect( parser.get( 'date' ) ).toBeNull()
-	expect( parser.get( 'year' ) ).toBe( 2023 )
+	expect( parser.get( 'year' ) ).toBe( 2009 )
 })
