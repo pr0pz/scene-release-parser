@@ -2,6 +2,21 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.8.1 - 2026-12-21
+
+### Changed
+
+- Simplified attribute cleanup and shared episode title parsing across release types.
+- Moved Dreamcast flag cleanup after title parsing so `DC` can be removed from the title.
+
+### Fixed
+
+- Match brackets and dots in group names literally when detecting languages and titles.
+- Leave dates with a four-digit day unset and return `null` for empty episode titles.
+- Fixed crashes on numeric TV titles with a single or missing episode number.
+- `hasAttribute()` now matches numbers and language names, accepts mixed lists in TypeScript and returns `false` for dates.
+- Vinyl releases now use the `Album` label in string output.
+
 ## 1.8.0 - 2026-12-21
 
 ### Added

@@ -281,3 +281,35 @@ test( 'TV #17 - Multiple episodes: E01-E02', () =>
 	expect( parser.get( 'resolution' ) ).toBe( '1080p' )
 	expect( parser.get( 'type' ) ).toBe( 'TV' )
 })
+
+test( 'TV #18 - Numeric title without an episode number', () =>
+{
+	const parser = ReleaseParser( 'Show.S01.1.1080p.WEB-GRP', 'tv' )
+
+	expect( parser.get( 'episode' ) ).toBeNull()
+	expect( parser.get( 'titleExtra' ) ).toBe( '1' )
+})
+
+test( 'TV #19 - Language immediately before a group with brackets', () =>
+{
+	const parser = ReleaseParser( 'Show.S01E01.German-PiRaTeS[TGx]', 'tv' )
+
+	expect( parser.get( 'group' ) ).toBe( 'PiRaTeS[TGx]' )
+	expect( parser.get( 'language' ) ).toEqual( { de: 'German' } )
+})
+
+test( 'Numeric title after a single episode number', () =>
+{
+	const parser = ReleaseParser( 'Show.S01E05.7.1080p.WEB-GRP', 'tv' )
+
+	expect( parser.get( 'episode' ) ).toBe( 5 )
+	expect( parser.get( 'titleExtra' ) ).toBe( '7' )
+})
+
+test( 'A dot in the group name does not match a letter in the title', () =>
+{
+	const parser = ReleaseParser( 'Show.S01E01.German.Ordinary.1080p-O.dinary', 'tv' )
+
+	expect( parser.get( 'language' ) ).toBeNull()
+	expect( parser.get( 'titleExtra' ) ).toBe( 'German Ordinary' )
+})

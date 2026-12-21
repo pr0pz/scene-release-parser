@@ -65,3 +65,13 @@ test( 'Game - PSV before the group identifies the console', () =>
 	expect( parser.get( 'device' ) ).toBe( 'Playstation Vita' )
 	expect( parser.get( 'title' ) ).toBe( 'Orbit' )
 })
+
+test( 'Game #5 - Dreamcast abbreviation DC', () =>
+{
+	const parser = ReleaseParser( 'Sonic.Adventure.DC-GRP', 'games' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Sonic Adventure' )
+	expect( parser.get( 'flags' ) ).toBeNull()
+	expect( parser.get( 'device' ) ).toBe( 'Sega Dreamcast' )
+	expect( parser.get( 'type' ) ).toBe( 'Game' )
+})

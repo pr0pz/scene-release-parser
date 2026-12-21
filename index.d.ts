@@ -3,7 +3,7 @@
  * Thanks to OFfriend for the initial pull request.
  * 
  * @author Wellington Estevo
- * @version 1.8.0
+ * @version 1.8.1
  */
 
 // Flags
@@ -124,7 +124,7 @@ type Release = {
 	get<K extends keyof ReleaseData>( name: K ): ReleaseData[K];
 	getAll(): ReleaseData;
 	has( name: keyof ReleaseData ): boolean;
-	hasAttribute( values: string | string[], attributeName: keyof ReleaseData ): boolean;
+	hasAttribute( values: string | number | (string | number)[], attributeName: keyof ReleaseData ): boolean;
 	isType( type: 'sports' | 'bookware' | 'music' | 'ebook' | 'abook' ): boolean;
 	toString(): string;
 };

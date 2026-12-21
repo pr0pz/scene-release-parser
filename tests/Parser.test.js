@@ -24,6 +24,10 @@ test( 'Parser can start empty and process multiple releases independently', () =
 	expect( parser.get( 'resolution' ) ).toBe( '3630p' )
 	expect( parser.has( 'episode' ) ).toBe( true )
 	expect( parser.hasAttribute( 'web', 'source' ) ).toBe( true )
+	expect( parser.hasAttribute( 1, 'episode' ) ).toBe( true )
+	expect( parser.hasAttribute( [ 2, '1' ], 'episode' ) ).toBe( true )
+	expect( parser.hasAttribute( 'german', 'language' ) ).toBe( true )
+	expect( parser.hasAttribute( 'de', 'language' ) ).toBe( false )
 	const data = parser.getAll()
 	expect( data ).toBe( parser.data )
 

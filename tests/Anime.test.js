@@ -6,6 +6,8 @@ test( 'Anime #1', () =>
 	const parser = ReleaseParser( 'Bastard.Episode4.Dubbed.OAV.DVDRip.XviD-DVDiSO', 'XVID' )
 
 	expect( parser.get( 'title' ) ).toBe( 'Bastard' )
+	expect( parser.get( 'titleExtra' ) ).toBeNull()
+	expect( parser.hasAttribute( [ 'Anime', 'ova' ], 'flags' ) ).toBe( true )
 	expect( parser.get( 'group' ) ).toBe( 'DVDiSO' )
 	expect( parser.get( 'episode' ) ).toBe( 4 )
 	expect( parser.get( 'flags' ) ).toEqual( [ 'Dubbed', 'OVA' ] )

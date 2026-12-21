@@ -193,6 +193,7 @@ test( 'Music #17 - Short concert date before venue', () =>
 	expect( parser.get( 'year' ) ).toBe( 1999 )
 	expect( parser.get( 'date' ) ).toBeInstanceOf( Date )
 	expect( parser.get( 'date' ) ).toEqual( new Date( 1999, 1, 12 ) )
+	expect( parser.hasAttribute( '1999', 'date' ) ).toBe( false )
 	expect( parser.get( 'type' ) ).toBe( 'Music' )
 })
 
@@ -607,4 +608,21 @@ test( 'Music #63 - Deluxe edition followed by a reissue flag', () =>
 
 	expect( parser.get( 'flags' ) ).toEqual( [ 'Deluxe Edition', 'Reissue' ] )
 	expect( parser.get( 'titleExtra' ) ).toBe( 'Think Fast The Orientation' )
+})
+
+test( 'Music #64 - Four-digit day leaves the date unset', () =>
+{
+	const parser = ReleaseParser( 'Artist-Title-0001-01-2020-GRP' )
+
+	expect( parser.get( 'date' ) ).toBeNull()
+	expect( parser.get( 'year' ) ).toBe( 2020 )
+	expect( parser.get( 'type' ) ).toBe( 'Music' )
+})
+
+test( 'Vinyl uses the album label', () =>
+{
+	const parser = ReleaseParser( 'Artist-Title-Vinyl-2000-GRP' )
+
+	expect( parser.get( 'source' ) ).toBe( 'Vinyl' )
+	expect( parser.toString() ).toContain( 'Album: Title' )
 })
