@@ -1,45 +1,41 @@
 import patterns from './ReleasePatterns.js'
 
+const emptyData = {
+	'release'		: null, // Original rls name
+	'title'			: null, // First part of title
+	'titleExtra'	: null, // Second part of title (optional) like Name of track/episode/book/xxx etc.
+	'group'			: null,
+	'year'			: null,
+	'date'			: null,
+	'season'		: null, // For TV rls
+	'episode'		: null, // For TV/Audiobook/Ebook (issue) rls
+	'disc'			: null, // For complete disc releases
+	'flags'			: null, // Misc rls name flags
+	'source'		: null,
+	'format'		: null, // Rls format/encoding
+	'resolution'	: null, // For Video rls
+	'audio'			: null, // For Video rls
+	'device'		: null, // For Software/Game rls
+	'os'			: null, // For Software/Game rls
+	'version'		: null, // For Software/Game rls
+	'language'		: null, // Object with language code as key and name as value (in english)
+	'country'		: null, // Release country
+	'type'			: null
+}
+
 /**
  * ReleaseParser - A library for parsing scene release names.
  *
  * @author Wellington Estevo
- * @version 1.5.3
+ * @version 1.6.0
  *
  * @module ReleaseParser
- * @param {string} releaseName - Original release name.
- * @param {string} section - Optional: Original release section for even better parsing.
+ * @param {string} [releaseName] - Original release name.
+ * @param {string} [section] - Original release section for even better parsing.
  */
 
-const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section = '' ) =>
+const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', section = '' ) =>
 {
-	/**
-	 * All parsed informations.
-	 *
-	 * @public
-	*/
-	let data = {
-		'release'		: releaseName, // Original rls name
-		'title'			: null, // First part of title
-		'titleExtra'	: null, // Second part of title (optional) like Name of track/episode/book/xxx etc.
-		'group'			: null,
-		'year'			: null,
-		'date'			: null,
-		'season'		: null, // For TV rls
-		'episode'		: null, // For TV/Audiobook/Ebook (issue) rls
-		'disc'			: null, // For complete disc releases
-		'flags'			: null, // Misc rls name flags
-		'source'		: null,
-		'format'		: null, // Rls format/encoding
-		'resolution'	: null, // For Video rls
-		'audio'			: null, // For Video rls
-		'device'		: null, // For Software/Game rls
-		'os'			: null, // For Software/Game rls
-		'version'		: null, // For Software/Game rls
-		'language'		: null, // Object with language code as key and name as value (in english)
-		'country'		: null, // Release country
-		'type'			: null
-	}
 	/**
 	 * Object toString() override: allows the object to decide how it will react when it is treated like a string.
 	 *
@@ -49,8 +45,8 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 	const toString = () =>
 	{
 		let classString = ''
-		let type = get( 'type' ).toLowerCase()
-		let informations = get( 'all' )
+		const type = get( 'type' )?.toLowerCase()
+		const informations = getAll()
 
 		// Loop all values and put together the stringified class
 		for ( let information in informations )
@@ -157,7 +153,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			if ( classString )
 				classString += ' / '
 
-			classString += information.capitalizeWord() + ': ' + values
+			classString += capitalizeWord( information ) + ': ' + values
 		}
 
 		return classString
@@ -188,7 +184,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			languageName.forEach ( (name) =>
 			{
 				// Insert current lang pattern
-				let newRegexPattern = regexPattern.replace( '%language_pattern%', name ).toRegExp()
+				let newRegexPattern = toRegExp( regexPattern.replace( '%language_pattern%', name ) )
 
 				// Check for language tag (exclude "grand" for formula1 rls)
 				let matches = releaseName.match( newRegexPattern )
@@ -227,7 +223,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 	const parseDate = () =>
 	{
 		// Check for normal date
-		let regex = ( '/[._(-]' + patterns.REGEX_DATE + '[._)-]/i' ).toRegExp()
+		let regex = toRegExp( '/[._(-]' + patterns.REGEX_DATE + '[._)-]/i' )
 		let matches = releaseName.match( regex )
 
 		let [ day, month, year, temp, date ] = ''
@@ -240,7 +236,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			day = parseInt( matches[3] )
 
 			// On older Mvid releases the format is year last.
-			if ( releaseName.match( patterns.REGEX_DATE_MUSIC.toRegExp() ) )
+			if ( releaseName.match( toRegExp( patterns.REGEX_DATE_MUSIC ) ) )
 			{
 				temp = year
 				year = day
@@ -301,7 +297,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			// Set regex pattern
 			let regexPattern = patterns.REGEX_DATE_MONTHNAME.replace( '%monthname%', allMonths )
 			// Match day, month and year
-			matches = releaseNameCleaned.match( ( '/[._-]' + regexPattern + '[._-]/i' ).toRegExp() )
+			matches = releaseNameCleaned.match( toRegExp( '/[._-]' + regexPattern + '[._-]/i' ) )
 
 			// If match: get last matched value (should be the right one)
 			// Day is optional, year is a must have.
@@ -324,7 +320,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 				{
 					let monthPattern = patterns.MONTHS[ monthNumber ]
 
-					matches = month.match( ( '/' + monthPattern + '/i' ).toRegExp() )
+					matches = month.match( toRegExp( '/' + monthPattern + '/i' ) )
 
 					if ( matches )
 					{
@@ -361,7 +357,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 		let releaseNameCleaned = cleanup( releaseName, 'version' )
 
 		// Match year
-		let matches = Array.from( releaseNameCleaned.matchAll( patterns.REGEX_YEAR.toRegExp() ) )
+		let matches = Array.from( releaseNameCleaned.matchAll( toRegExp( patterns.REGEX_YEAR ) ) )
 
 		if ( matches.length >= 1 )
 		{
@@ -371,7 +367,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			let year = matches.length >= 2 ? matches[ matches.length - 1 ][1] : matches[0][1]
 
 			// Sanitize year if it's not only numeric ("199X"/"200X")
-			year = year.isNumeric() ? parseInt( year ) : sanitize( year )
+			year = isNumeric( year ) ? parseInt( year ) : sanitize( year )
 			set( 'year', year )
 		}
 		// No Matches? Get year from parsed Date instead.
@@ -430,7 +426,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 	 */
 	const parseGroup = () =>
 	{
-		let matches = releaseName.match( patterns.REGEX_GROUP.toRegExp() )
+		let matches = releaseName.match( toRegExp( patterns.REGEX_GROUP ) )
 
 		if ( matches && matches[1] )
 		{
@@ -453,7 +449,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 		{
 			// Cleanup release name for better matching
 			let regexPattern = '/[._-]' + patterns.REGEX_VERSION_BOOKWARE + '[._-]/i'
-			matches = get( 'release' ).match( ( regexPattern ).toRegExp() )
+			matches = get( 'release' ).match( toRegExp( regexPattern ) )
 		}
 		else if (
 			!isType( 'ebook' ) &&
@@ -464,15 +460,15 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			// Cleanup release name for better matching
 			let releaseNameCleaned = cleanup( releaseName, [ 'flags', 'device' ] )
 			let regexPattern = '/[._-]' + patterns.REGEX_VERSION + '[._-]/i'
-			matches = releaseNameCleaned.match( ( regexPattern ).toRegExp() )
+			matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 		}
 
 		if ( !matches ) return
 
-		let version = matches[1].trim( '.' )
+		let version = trimChars( matches[1], '.' )
 		// Remove win from version for some app cases
 		if ( version.toLowerCase().includes( 'win' ) )
-			version = version.toLowerCase().replace( 'win', '' ).trim( '.' )
+			version = trimChars( version.toLowerCase().replace( 'win', '' ), '.' )
 
 		set( 'version', version )
 	}
@@ -489,15 +485,15 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 		{
 			patterns.BOOKWARE.every( value =>
 			{
-				let matches = get( 'release' ).match( ( '/^' + value + '[._-]/i' ).toRegExp() )
+				let matches = get( 'release' ).match( toRegExp( '/^' + value + '[._-]/i' ) )
 
 				if ( !matches ) return true
 
-				source = matches[0].trim( '.' )
+				source = trimChars( matches[0], '.' )
 
 				// If source is all uppercase = capitalize
 				if ( source === source.toUpperCase() )
-					source = source.capitalizeWords()
+					source = capitalizeWords( source )
 
 				return false
 			})
@@ -597,7 +593,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			isType( 'ebook' )
 		) return
 
-		let matches = releaseName.match( patterns.REGEX_SEASON.toRegExp() )
+		let matches = releaseName.match( toRegExp( patterns.REGEX_SEASON ) )
 		if ( !matches ) return
 
 		// key 1 = 1st pattern, key 2 = 2nd pattern
@@ -612,7 +608,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			( season == '40' || season == '60' ) &&
 			(
 				get( 'os' ) === 'Symbian' ||
-				releaseName.match( ( '/[._-]N(7650|66\\d0|36\\d0)[._-]/i' ).toRegExp() )
+				releaseName.match( toRegExp( '/[._-]N(7650|66\\d0|36\\d0)[._-]/i' ) )
 			)
 		)
 		{
@@ -631,7 +627,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 		if (
 			get( 'os' ) === 'Symbian' ||
 			get( 'device' ) === 'Playstation' ||
-			releaseName.match( ( '/[._-]N(7650|66\\d0|36\\d0)[._-]/i' ).toRegExp() ) ||
+			releaseName.match( toRegExp( '/[._-]N(7650|66\\d0|36\\d0)[._-]/i' ) ) ||
 			hasAttribute( [ 'Special Edition', 'Extended' ], 'flags' ) ||
 			isType( 'bookware' )
 		) return;
@@ -646,7 +642,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			regexPattern = '/[._-]' + patterns.REGEX_EPISODE_OTHER + '[._-]/i'
 		}
 
-		let matches = releaseName.match( regexPattern.toRegExp() )
+		let matches = releaseName.match( toRegExp( regexPattern ) )
 
 		if ( matches )
 		{
@@ -659,7 +655,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			{
 				// Sanitize episode if it's not only numeric (eg. more then one episode found "1 - 2")
 				// If it's episode 0, keep it as a string. If not, IF statements won't work, won't recognize value as set.
-				if ( episode.isNumeric() && episode !== '0' )
+				if ( isNumeric( episode ) && episode !== '0' )
 				{
 					episode = parseInt( episode )
 				}
@@ -672,7 +668,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 		}
 		else
 		{
-			regexPattern = ( '/[._-]' + patterns.REGEX_DISC + '[._-]/i' ).toRegExp()
+			regexPattern = toRegExp( '/[._-]' + patterns.REGEX_DISC + '[._-]/i' )
 
 			matches = releaseName.match( regexPattern )
 			if ( !matches ) return
@@ -699,8 +695,8 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 		if ( !titleWords.at( lastElement - 1 ) ) return
 
 		if (
-			titleWords.at( lastElement ).match( countries.toRegExp() ) &&
-			!titleWords.at( lastElement - 1 ).match( invalidWordsBefore.toRegExp() )
+			titleWords.at( lastElement ).match( toRegExp( countries ) ) &&
+			!titleWords.at( lastElement - 1 ).match( toRegExp( invalidWordsBefore ) )
 		)
 		{
 			set( 'title', titleWords.slice( 0, lastElement ).join(' ') )
@@ -709,21 +705,21 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 	}
 
 	/**
-	 * Check if release is of specific type.
+	 * Check the release name for a supported type pattern.
 	 *
-	 * @private
+	 * @public
 	 * @return {boolean}
 	 */
 	const isType = ( type = '' ) =>
 	{
-		releaseName = get( 'release' )
+		if ( !releaseName ) return false
 
 		if ( type === 'sports' )
 		{
 			let isSports = false
 			patterns.SPORTS.forEach( value =>
 			{
-				let pattern = ( '/^' + value + '[._]/i' ).toRegExp()
+				let pattern = toRegExp( '/^' + value + '[._]/i' )
 				if ( releaseName.match( pattern ) )
 					isSports = true
 			})
@@ -734,13 +730,13 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			if ( hasAttribute( 'Tutorial', 'flags' ) )
 				return true
 
-			if ( releaseName.match( ( '/[._(-]bookware[._)-]/i' ).toRegExp() ) )
+			if ( releaseName.match( /[._(-]bookware[._)-]/i ) )
 				return true
 
 			let isBookware = false
 			patterns.BOOKWARE.forEach( value =>
 			{
-				let pattern = ( '/^' + value + '[._-]/i' ).toRegExp()
+				let pattern = toRegExp( '/^' + value + '[._-]/i' )
 				if ( releaseName.match( pattern ) )
 					isBookware = true
 			})
@@ -749,29 +745,17 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 		}
 		else if ( type === 'music' )
 		{
-			if ( releaseName.match( ( '/^[\\w()]+-+[\\w().]+-+[\\w()-]+$/i' ).toRegExp() ) )
-				return true
-
-			if ( releaseName.match( ( '/^VA-/i' ).toRegExp() ) )
-				return true
-
-			return false
+			return /^[\w()]+-+[\w().]+-+[\w()-]+$/i.test( releaseName ) || /^VA-/i.test( releaseName )
 		}
 		else if ( type === 'ebook' )
 		{
-			if ( releaseName.match( ( '/[._-](ebook(.\\d+)?|comics?)-\\w+$/i' ).toRegExp() ) )
-				return true
-
-			return false
+			return /[._-](ebook(.\d+)?|comics?)-\w+$/i.test( releaseName )
 		}
 		else if ( type === 'abook' )
 		{
-			if ( releaseName.match( ( '/[._(-]A(?:UDiO?)?BOOKS?\\d*[._)-]/i' ).toRegExp() ) )
-				return true
-
-			return false
-
+			return /[._(-]A(?:UDiO?)?BOOKS?\d*[._)-]/i.test( releaseName )
 		}
+		return false
 	}
 
 	/**
@@ -932,7 +916,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			type = 'TV'
 
 			// Description with date inside brackets is nearly always music or musicvideo
-			if ( releaseName.match( patterns.REGEX_DATE_MUSIC.toRegExp() ) )
+			if ( releaseName.match( toRegExp( patterns.REGEX_DATE_MUSIC ) ) )
 			{
 				type = 'MusicVideo'
 			}
@@ -946,7 +930,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			}
 		}
 		// Description with date inside brackets is nearly always music or musicvideo
-		else if ( releaseName.match( patterns.REGEX_DATE_MUSIC.toRegExp() ) )
+		else if ( releaseName.match( toRegExp( patterns.REGEX_DATE_MUSIC ) ) )
 		{
 			type = get( 'resolution' ) ? 'MusicVideo' : 'Music'
 		}
@@ -1026,7 +1010,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			for ( const value of typeValue )
 			{
 				// Match type
-				let matches = section.match( ( '/' + value + '/i' ).toRegExp() )
+				let matches = section.match( toRegExp( '/' + value + '/i' ) )
 
 				// Match found, set type parent key as type
 				if ( matches )
@@ -1081,11 +1065,11 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			// Special check for date:
 			// If date is inside brackets with more words, it's part of the title.
 			// If not, then we should consider and replace the regex date patterns inside the main regex pattern.
-			if ( ! releaseNameCleaned.match( patterns.REGEX_DATE_MUSIC.toRegExp() ) )
+			if ( ! releaseNameCleaned.match( toRegExp( patterns.REGEX_DATE_MUSIC ) ) )
 				regexPattern = cleanupPattern( releaseName, regexPattern, [ 'regex_date', 'regex_date_monthname', 'year' ] )
 
 			// Match title
-			matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+			matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 
 			if ( matches )
 			{
@@ -1127,7 +1111,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 										// ...only with certain chars
 										titlePart.includes( '_' ) ||
 										titlePart.includes( ')' ) ||
-										titlePart.isNumeric()
+										isNumeric( titlePart )
 									)
 								)
 							)
@@ -1158,7 +1142,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 				regexPattern = cleanupPattern( releaseName, regexPattern, [ 'disc', 'language', 'source' ] )
 
 			// Match title
-			matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+			matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 
 			if ( matches ) title = matches[1]
 
@@ -1170,7 +1154,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 		if ( type === 'tv' || type === 'sports' || type === 'docu' )
 		{
 			// Setup regex pattern
-			regexPattern = patterns.REGEX_TITLE_TV.toRegExp()
+			regexPattern = toRegExp( patterns.REGEX_TITLE_TV )
 			//regexUsed = 'REGEX_TITLE_TV'
 
 			// Only needed here for releases that have episodes
@@ -1195,7 +1179,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 				releaseNameCleaned = cleanup( releaseNameCleaned, [ 'audio', 'flags', 'format', 'language', 'resolution', 'source' ] )
 
 				// Match episode title
-				matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+				matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 
 				titleExtra = matches && matches[1] !== '.' ? matches[1] : ''
 
@@ -1203,7 +1187,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 				// The regex is 'too' ungreedy.
 				// Title extra would only be the second episode number
 				// and it isn't always numeric: 8 / e8 / e08
-				if ( titleExtra && titleExtra.replaceAll( /[a-z]+/gi, '' ).isNumeric() )
+				if ( titleExtra && isNumeric( titleExtra.replaceAll( /[a-z]+/gi, '' ) ) )
 				{
 					if (
 						titleExtra.length <= 3 &&
@@ -1226,7 +1210,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 				regexPattern = cleanupPattern( releaseName, regexPattern, [ 'flags', 'format', 'language', 'resolution', 'source', 'regex_date', 'year' ] )
 
 				// Match Dated/Sports match title
-				matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+				matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 
 				if ( matches )
 				{
@@ -1249,7 +1233,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			//regexUsed = 'REGEX_TITLE_TV'
 
 			// Match title
-			matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+			matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 
 			// Check for matches with regex title tv
 			if ( matches )
@@ -1265,7 +1249,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 				releaseNameCleaned = cleanup( releaseNameCleaned, [ 'flags', 'format', 'language', 'resolution', 'source', 'year' ] )
 
 				// Match episode title
-				matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+				matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 
 				titleExtra = matches && matches[1] ? matches[1] : ''
 			}
@@ -1280,7 +1264,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			if ( get( 'episode' ) )
 			{
 				// Setup regex pattern
-				regexPattern = patterns.REGEX_TITLE_TV.toRegExp()
+				regexPattern = toRegExp( patterns.REGEX_TITLE_TV )
 				//regexUsed = 'REGEX_TITLE_TV'
 
 				// Match title
@@ -1301,7 +1285,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 					releaseNameCleaned = cleanup( releaseNameCleaned, [ 'audio', 'flags', 'format', 'language', 'resolution', 'source' ] )
 
 					// Match episode title
-					matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+					matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 
 					titleExtra = matches && matches[1] !== '.' ? matches[1] : ''
 				}
@@ -1318,7 +1302,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 				regexPattern = cleanupPattern( releaseName, regexPattern, [ 'flags', 'year', 'language', 'source', 'regex_date', 'regex_date_monthname' ] )
 
 				// Match title
-				matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+				matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 
 				if ( matches )
 				{
@@ -1347,7 +1331,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			regexPattern = cleanupPattern( releaseName, regexPattern, [ 'flags', 'format', 'language', 'regex_date', 'regex_date_monthname', 'year' ] )
 
 			// Match title
-			matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+			matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 
 			if ( matches )
 			{
@@ -1387,7 +1371,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			releaseNameCleaned = cleanup( releaseNameCleaned, [ 'version', 'os', 'format' ] )
 
 			// Match title
-			matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+			matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 
 			if ( matches ) title = matches[1]
 
@@ -1406,7 +1390,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			releaseNameCleaned = cleanup( releaseNameCleaned, [ 'language', 'version' ] )
 
 			// Match title
-			matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+			matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 
 			if ( matches ) title = matches[1]
 
@@ -1433,7 +1417,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 			regexPattern = regexPattern.replace( '%dateformat%', '(?:\\d+[._-]){3}' )
 
 			// Match Dated/Sports match title
-			matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+			matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 
 			if ( matches && matches[2] )
 			{
@@ -1452,7 +1436,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 				regexPattern = cleanupPattern( releaseName, regexPattern, [ 'audio', 'disc', 'flags', 'format', 'language', 'resolution', 'source', 'year' ] )
 
 				// Match title
-				matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+				matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 
 				if ( matches )
 				{
@@ -1470,7 +1454,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 					console.log( releaseNameCleaned )
 
 					// Match episode title
-					matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+					matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 
 					titleExtra = matches && matches[1] !== '.' ? matches[1] : ''*/
 				}
@@ -1487,7 +1471,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 						regexPattern += '-'
 
 					// Match title
-					matches = releaseNameCleaned.match( ( '/^' + regexPattern + '/i' ).toRegExp() )
+					matches = releaseNameCleaned.match( toRegExp( '/^' + regexPattern + '/i' ) )
 
 					// If nothing matches here, this release must be da real shit!
 					title = matches ? matches[1] : ''
@@ -1583,7 +1567,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 					//console.log( regexPattern )
 
 					// Check if pattern is inside release name
-					matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+					matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 				}
 				else
 				{
@@ -1591,13 +1575,13 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 					regexPattern = `/(${separators})${pattern}\\1/${flags}`
 
 					// Check if pattern is inside release name
-					matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+					matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 
 					// Check if is last keyword before group
 					if ( !matches )
 					{
 						regexPattern = `/${separators}${pattern}(?:-[\\w.]+){1,2}$/${flags}`
-						matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+						matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 
 						//console.log( regexPattern )
 					}
@@ -1606,7 +1590,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 					if ( !matches )
 					{
 						regexPattern = `/\\(${pattern}\\)/${flags}`
-						matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+						matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 					}
 
 					// No? Recheck with string at end of release name
@@ -1616,7 +1600,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 					if ( !matches && type === 'format' )
 					{
 						regexPattern = `/[._]${pattern}$/${flags}`
-						matches = releaseNameCleaned.match( regexPattern.toRegExp() )
+						matches = releaseNameCleaned.match( toRegExp( regexPattern ) )
 					}
 				}
 
@@ -1879,11 +1863,11 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 							}
 
 							// We need to replace all findings with double dots for proper matching later on.
-							releaseName = releaseName.replace( regexPattern.toRegExp(), '..' )
+							releaseName = releaseName.replace( toRegExp( regexPattern ), '..' )
 
 							// Replace format at the end if no group name
 							if ( information === 'format' )
-								releaseName = releaseName.replace( ( '/[._]' + value + '$/i' ).toRegExp(), '..' )
+								releaseName = releaseName.replace( toRegExp( '/[._]' + value + '$/i' ), '..' )
 						} )
 					} )
 				}
@@ -2069,15 +2053,12 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 								if ( information === 'os' )
 									value = '(?:for[._-])?' + value
 
-								// Remove $ from specific patterns
-								if ( value.includes( '$' ) )
-								{
-									value = value.replace( '$', '' )
-									value = value + '-(?:[\\w.-]+){1,2}$'
-								}
+								// Leave the separator before the group for the enclosing title pattern.
+								if ( value.endsWith( '$' ) )
+									value = value.slice( 0, -1 ) + '(?=-(?:[\\w.]+-)?[\\w.]+$)'
 
 								// And check what exactly pattern matches the given release name.
-								//let matches = releaseName.match( ( '/[._(\\-]' + value + '[._)\\-]/i' ).toRegExp() )
+								//let matches = releaseName.match( toRegExp( '/[._(\\-]' + value + '[._)\\-]/i' ) )
 
 								// We have a match? ...
 								//if ( matches )
@@ -2237,7 +2218,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 		if ( !text ) return text;
 
 		// Trim '-' at the end of the string
-		text = text.trim( '-' )
+		text = trimChars( text, '-' )
 		// Replace every separator char with whitespaces
 		text = text.replace( /[_.]+/gi, ' ' )
 		// Put extra whitespace between '-', looks better
@@ -2252,7 +2233,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 		{
 			// Transforms into lowercase, for ucwords to work properly.
 			// Ucwords don't do anything if all chars are uppercase.
-			text = text.capitalizeWords()
+			text = capitalizeWords( text )
 		}
 
 		let type = get('type') ? get('type').toLowerCase() : ''
@@ -2290,152 +2271,71 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName, section 
 		return text
 	}
 
-	/**
-	 * Get attribute value.
-	 *
-	 * @public
-	 * @param {string} name - Attribute name.
-	 * @return {array|string|int|date|boolean|null} Attribute value or null if not found.
-	 */
-	const get = ( name ) =>
-	{
-		// Check if var exists
-		if ( data[ name ] != null )
-		{
-			return data[ name ]
-		}
-		// Return all values
-		else if ( name === 'all' )
-		{
-			return data
-		}
+	const getAll = () => parser.data
 
-		return null
+	const get = ( name = 'all' ) =>
+	{
+		if ( name === 'all' ) return getAll()
+		return Object.hasOwn( emptyData, name ) ? parser.data[ name ] : null
 	}
 
-	/**
-	 * Set attribute value.
-	 *
-	 * @private
-	 * @param {string} name - Attribute name to set.
-	 * @param {null} value - Attribute value to set (array, string, int, date).
-	 * @return {boolean} If atrribute was succesfully set.
-	 */
+	const has = ( name = '' ) => name !== 'all' && get( name ) != null
+
 	const set = ( name, value ) =>
 	{
-		if ( name in data )
-		{
-			value = Array.isArray( value ) && value.length === 0 ? null : value
-			data[ name ] = value
-			return true
-		}
-		return false
+		if ( Object.hasOwn( emptyData, name ) )
+			parser.data[ name ] = Array.isArray( value ) && value.length === 0 ? null : value
 	}
 
-	// Parse everything.
-	// The parsing order DO MATTER!
-	parseGroup()
-	parseFlags()			// Misc rls name flags
-	parseOs()				// For Software/Game rls: Operating System
-	parseDevice()			// For Software/Game rls: Device (like console)
-	parseVersion()			// For Software/Game rls: Version
-	parseEpisode()			// For TV/Audiobook/Ebook (issue) rls: Episode
-	parseSeason()			// For TV rls: Season
-	parseDate()
-	parseYear()
-	parseFormat()			// Rls format/encoding
-	parseSource()
-	parseResolution()		// For Video rls: Resolution (720, 1080p...)
-	parseAudio()			// For Video rls: Audio format
-	parseLanguage()			// Object with language code as key and name as value (in english)
+	const parse = ( name, section = '' ) =>
+	{
+		if ( !name ) return parser
 
-	parseSource()			// Source (2nd time, for right web source)
-	parseFlags()			// Flags (2nd time)
-	parseLanguage()			// Language (2nd time)
+		releaseName = name
+		parser.data = { ...emptyData, release: name }
 
-	parseType( section )
-	parseTitle()			// Title and extra title
-	parseCountry()			// Parse country
-	cleanupAttributes()
+		// Order matters. Later passes use metadata found by earlier ones.
+		parseGroup()
+		parseFlags()			// Misc rls name flags
+		parseOs()				// For Software/Game rls: Operating System
+		parseDevice()			// For Software/Game rls: Device (like console)
+		parseVersion()			// For Software/Game rls: Version
+		parseEpisode()			// For TV/Audiobook/Ebook (issue) rls: Episode
+		parseSeason()			// For TV rls: Season
+		parseDate()
+		parseYear()
+		parseFormat()			// Rls format/encoding
+		parseSource()
+		parseResolution()		// For Video rls: Resolution (720, 1080p...)
+		parseAudio()			// For Video rls: Audio format
+		parseLanguage()			// Object with language code as key and name as value (in english)
 
-	return {
-		data,
-		hasAttribute,
-		toString
+		parseSource()			// Source (2nd time, for right web source)
+		parseFlags()			// Flags (2nd time)
+		parseLanguage()			// Language (2nd time)
+
+		parseType( section )
+		parseTitle()			// Title and extra title
+		parseCountry()			// Parse country
+		cleanupAttributes()
+
+		return parser
 	}
+
+	const parser = { data: releaseName ? null : { ...emptyData }, parse, get, getAll, has, hasAttribute, isType, toString }
+	return parse( releaseName, section )
 }
 
-
-/**
- * Convert string to RegExp object.
- * https://stackoverflow.com/a/55258958/4371770
- *
- * @param {string} str - String to convert to RegExp.
- * @return {RegExp} Converted RegExp from string.
- */
-String.prototype.toRegExp = function( str = '' )
+// Pattern strings store the expression and flags together, e.g. /title/i.
+const toRegExp = ( pattern ) =>
 {
-	// if the string is not provided, and if it's called directly on the string, we can access the text via 'this'
-	if ( ! str ) str = this
-	// Main regex
-	let main = str.match( /\/(.+)\/.*/ )[1]
-	// Regex options
-	let options = str.match( /\/.+\/(.*)/ )[1]
-	// Compiled regex
-	return new RegExp( main, options )
+	const end = pattern.lastIndexOf( '/' )
+	return new RegExp( pattern.slice( 1, end ), pattern.slice( end + 1 ) )
 }
 
-/**
- * Trim Characters from a String.
- * https://masteringjs.io/tutorials/fundamentals/trim
- *
- * @param {string} char - Character to trim, defaults to whitespace.
- * @param {string} str - String to trim.
- * @return {string} Trimmed string.
- */
-String.prototype.trim = function( char = ' ', str = '' )
-{
-	if ( ! str ) str = this
-	return str.replace( ('/^[' + char + ']+/i').toRegExp(), '' ).replace( ('/[' + char +']+$/i').toRegExp(), '' )
-}
-
-/**
- * Check if string has only numbers.
- * No check for dots or commas, so only works with positive int.
- *
- * @param {string} str - String to check.
- * @return {boolean} Check result.
- */
-String.prototype.isNumeric = function( str = '' )
-{
-	if ( ! str ) str = this
-	return /^\d+$/.test( str )
-}
-
-/**
- * Makes the first character of every word uppercase.
- * https://gist.github.com/rickycheers/4541395?permalink_comment_id=2565472#gistcomment-2565472
- *
- * @param {string} str - String to format.
- * @return {string} Formatted String.
- */
-String.prototype.capitalizeWords = function( str = '' )
-{
-	if ( ! str ) str = this
-	str = str.toLowerCase().replace( /\b[a-z]/g, char => char.toUpperCase() )
-	return str
-}
-
-/**
- * Makes the first character of a string/word uppercase.
- *
- * @param {string} str - String to format.
- * @return {string} Formatted String.
- */
-String.prototype.capitalizeWord = function( str = '' )
-{
-	if ( ! str ) str = this
-	return str.charAt(0).toUpperCase() + str.slice(1)
-}
+const trimChars = ( text, char ) => text.replace( new RegExp( '^[' + char + ']+|[' + char + ']+$', 'g' ), '' )
+const isNumeric = ( text ) => /^\d+$/.test( text )
+const capitalizeWords = ( text ) => text.toLowerCase().replace( /\b[a-z]/g, char => char.toUpperCase() )
+const capitalizeWord = ( text ) => text.charAt( 0 ).toUpperCase() + text.slice( 1 )
 
 export default ReleaseParser

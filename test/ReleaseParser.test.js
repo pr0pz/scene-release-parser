@@ -1,17 +1,63 @@
 import ReleaseParser from '../ReleaseParser.js'
-import assert from 'assert'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 
 /**
  * This is the main test file.
  * This are hand selected, at some point 'more complex' releases that need to pass the test.
  *
  * @author Wellington Estevo
- * @version 1.5.2
+ * @version 1.6.0
  */
 
 describe( 'ReleaseParser', function()
 {
-	// All releases that needed to be tested.
+	it( 'Import leaves String.prototype unchanged', () =>
+	{
+		assert.equal( '\tTitle\n'.trim(), 'Title' )
+		assert.equal( String.prototype.toRegExp, undefined )
+		assert.equal( String.prototype.isNumeric, undefined )
+		assert.equal( String.prototype.capitalizeWord, undefined )
+		assert.equal( String.prototype.capitalizeWords, undefined )
+	})
+
+	it( 'Parser can start empty and process multiple releases independently', () =>
+	{
+		const parser = ReleaseParser()
+		assert.equal( parser.get( 'release' ), null )
+		assert.equal( parser.isType( 'music' ), false )
+		assert.equal( parser.toString(), '' )
+
+		const first = parser.parse( 'Show.S01E01.German.3630p.WEB-GRP' )
+		assert.equal( first, parser )
+		assert.equal( parser.get( 'resolution' ), '3630p' )
+		assert.equal( parser.has( 'episode' ), true )
+		assert.equal( parser.hasAttribute( 'web', 'source' ), true )
+		const data = parser.getAll()
+		assert.equal( data, parser.data )
+
+		parser.parse( 'Example.Name-GRP', 'MP3' )
+		assert.equal( parser.get( 'type' ), 'Music' )
+		assert.equal( parser.has( 'episode' ), false )
+		assert.equal( parser.get( 'language' ), null )
+		assert.equal( parser.get( 'source' ), null )
+		assert.equal( parser.get( 'resolution' ), null )
+		assert.equal( data.episode, 1 )
+		assert.equal( parser.parse(), parser )
+		assert.equal( parser.get( 'release' ), 'Example.Name-GRP' )
+		assert.equal( parser.parse( 'Example.Name-GRP' ).get( 'type' ), 'Movie' )
+	})
+
+	it( 'CLI reports the package version and accepts a section', () =>
+	{
+		const { version } = JSON.parse( readFileSync( new URL( '../package.json', import.meta.url ), 'utf8' ) )
+		const run = ( ...args ) => execFileSync( process.execPath, [ 'cli.js', ...args ], { encoding: 'utf8' } )
+		assert.equal( run( '--version' ).trim(), 'v' + version )
+		assert.match( run( 'Example.Name-GRP', 'MP3' ), /type: 'Music'/ )
+	})
+
+
 	// Game
 	it( 'Game #1', () =>
 	{
@@ -43,6 +89,21 @@ describe( 'ReleaseParser', function()
 			ReleaseParser( 'Super_Smash_Bros_Brawl_DVD5_PAL_VC_SMD_Wii-WiiLeet', 'Wii' ).toString(),
 			'Title: Super Smash Bros Brawl / Group: WiiLeet / Disc: 5 / Format: DVDR / Resolution: PAL / Device: Nintendo WII / Type: Game'
 		)
+	})
+
+	it( 'Game - Numbered Atari console', () =>
+	{
+		const parser = ReleaseParser( 'Orbit_Atari2600-GRP' )
+		assert.equal( parser.get( 'device' ), 'Atari' )
+		assert.equal( parser.get( 'title' ), 'Orbit' )
+		assert.equal( parser.get( 'type' ), 'Game' )
+	})
+
+	it( 'Game - PSV before the group identifies the console', () =>
+	{
+		const parser = ReleaseParser( 'Orbit_PSV-GRP' )
+		assert.equal( parser.get( 'device' ), 'Playstation Vita' )
+		assert.equal( parser.get( 'title' ), 'Orbit' )
 	})
 
 	// Apps
@@ -355,6 +416,15 @@ describe( 'ReleaseParser', function()
 		)
 	})
 
+	it( 'TV - Episode title without a language or group', () =>
+	{
+		const parser = ReleaseParser( 'New.Amsterdam.2018.S02E13.In.the.Graveyard.1080p.AMZN.Webrip.x265.10bit.EAC3.5.1.JBENTTAoE', 'tv' )
+		assert.equal( parser.get( 'titleExtra' ), 'In the Graveyard' )
+		assert.equal( parser.get( 'episode' ), 13 )
+		assert.equal( parser.get( 'language' ), null )
+		assert.equal( parser.get( 'group' ), 'NOGRP' )
+	})
+
 	it( 'TV #12 - rls with comma', () =>
 	{
 		assert.equal(
@@ -452,7 +522,15 @@ describe( 'ReleaseParser', function()
 		)
 	})
 
-
+	it( 'TV Sports #7 - PSV parsing', () =>
+	{
+		const parser = ReleaseParser( 'UEFA.Champions.League.2026.10.13.RB.Leipzig.vs.PSV.720p.WEB.h264-ULTRAS', 'TV' )
+		assert.equal( parser.get( 'title' ), 'UEFA Champions League' )
+		assert.equal( parser.get( 'titleExtra' ), 'RB Leipzig vs. PSV' )
+		assert.equal( parser.get( 'device' ), null )
+		assert.equal( parser.isType( 'sports' ), true )
+		assert.equal( parser.get( 'type' ), 'Sports' )
+	})
 
 	// Anime
 	it( 'Anime #1', () =>

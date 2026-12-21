@@ -1,18 +1,17 @@
 #!/usr/bin/env node
 import ReleaseParser from './ReleaseParser.js'
-import pckg from './package.json' assert { type: 'json' }
+import { createRequire } from 'node:module'
+
+const pckg = createRequire( import.meta.url )( './package.json' )
 
 /**
  * CLI interface for ReleaseParser
  * 
  * @author Wellington Estevo
- * @version 1.4.4
+ * @version 1.6.0
  */
 
-// Skip first two args
-// https://nodejs.org/en/knowledge/command-line/how-to-parse-command-line-arguments/
-var releaseName = process.argv[2] !== '' ? process.argv[2] : ''
-var section = process.argv[3] !== '' ? process.argv[3] : ''
+const [ releaseName, section ] = process.argv.slice( 2 )
 
 // No release name given?
 if ( typeof releaseName !== 'string' || releaseName === '' )

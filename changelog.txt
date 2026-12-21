@@ -1,3 +1,24 @@
+version 1.6.0
+### Added
+
+- Added support for Atari, MSX, Neo Geo, Neo Geo CD and ZX Spectrum.
+- Added 3630p and 4096p resolutions.
+- Added `parse()` to reuse a parser across releases.
+- Exposed `get()`, `getAll()`, `has()` and `isType()` with TypeScript definitions.
+
+### Changed
+
+- Importing the parser now leaves `String.prototype` unchanged. The four custom string methods are now internal, and native `trim()` keeps its standard behavior.
+- Updated TypeScript definitions for empty parsers and multiple audio and OS values.
+
+### Fixed
+
+- Fixed PSV being mistaken for a PlayStation Vita in football releases.
+- Fixed console tags left in game titles.
+- Fixed the CLI failing to start on recent Node.js versions.
+
+***
+
 version 1.5.3
 - Fixed:
 	- Unhandled undefined var

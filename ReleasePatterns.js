@@ -2,7 +2,7 @@
  * ReleasePatterns - All needed patterns for properly parsing releases.
  *
  * @author Wellington Estevo
- * @version 1.5.1
+ * @version 1.6.0
  */
 
 // Reusable vars
@@ -286,6 +286,8 @@ const patterns =
 		'3072p': '3072p',
 		'3160p': '3160p',
 		'3600p': '3600p',
+		'3630p': '3630p',
+		'4096p': '4096p',
 		'4320p': '4320p',
 		'UHD': 'UHD',
 		'Upscaled UHD': 'UpsUHD',
@@ -338,6 +340,7 @@ const patterns =
 	DEVICE : {
 		'3DO': '3DO',
 		'Analogue Pocket': 'POCKET$',
+		'Atari': 'Atari\\d*',
 		'Atari Jaguar': 'JAG',
 		//'Bandai WonderSwan': 'WS',
 		'Bandai WonderSwan Color': 'WSC',
@@ -345,6 +348,8 @@ const patterns =
 		'Commodore Amiga CD32': 'CD32',
 		'Commodore C64': 'C64',
 		'Commodore C264': 'C264',
+		'Neo Geo': 'NEOGEO',
+		'Neo Geo CD': 'NGCD',
 		'Nintendo Entertainment System': 'NES',
 		'Super Nintendo Entertainment System': 'SNES',
 		'Nintendo GameBoy': [ 'GB', 'GAMEBOY' ],
@@ -361,7 +366,7 @@ const patterns =
 		'Playstation 4': 'PS4',
 		'Playstation 5': 'PS5',
 		'Playstation Portable': 'PSP',
-		'Playstation Vita': 'PSV',
+		'Playstation Vita': 'PSV$',
 		'Pocket PC': 'PPC\\d*',
 		'Sega Dreamcast': [ 'DC$', 'DREAMCAST' ],
 		'Sega Mega CD': 'MEGACD',
@@ -372,6 +377,8 @@ const patterns =
 		'Microsoft Xbox': 'xbox(?:.?dvdr?i?p?\\d?|rip|full|cd|manual|pack)?',
 		'Microsoft Xbox One': 'XBOXONE',
 		'Microsoft Xbox360': [ 'XBOX.?360(?:.?dvd)?', 'X360' ],
+		'MSX': 'MSX',
+		'ZX Spectrum': 'ZXS',
 		// Higher prio (last has higher prio) for Wii + NDS, because of virtual console and release titles containing older consoles
 		'Nintendo DS': '3?DS(?:.dsi)?',
 		'Nintendo 3DS': '(?:vc[._](?:\\w+[._])?|new|n)?3DS(?!.max|max|.max\\d|max\\d)(?:ware)?',

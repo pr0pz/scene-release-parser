@@ -1,8 +1,9 @@
 {
 	"name": "release-parser",
-	"version": "1.5.3",
+	"version": "1.6.0",
 	"description": "A library for parsing scene release names into human readable data.",
 	"main": "ReleaseParser.js",
+	"types": "index.d.ts",
 	"bin": {
 		"release-parser": "cli.js"
 	},

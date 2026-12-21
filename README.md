@@ -1,7 +1,7 @@
 # __Scene Release Parser__
 
 ![Made with JavaScript](https://img.shields.io/static/v1?label&message=JavaScript&color=f0db4f&logo=javascript&logoColor=323330)
-![npm package version: v1.5.1](https://img.shields.io/npm/v/release-parser?color=CC3534&logo=npm)
+![npm package version](https://img.shields.io/npm/v/release-parser?color=CC3534&logo=npm)
 ![Minified npm package size: 16.2 Kb](https://img.shields.io/bundlephobia/minzip/release-parser?color=CC3534&logo=npm)
 
 ## __A library for parsing scene release names into simpler, reusable data.__
@@ -32,40 +32,37 @@ I suppose you already know some JavaScript and [Node](https://nodejs.org/en/) is
 $ npm install release-parser
 ```
 
-› Import the library into your project;\
-› Use the function ReleaseParser and pass the release name and (optionally) the release section (for better type parsing);\
-› The function will return an object with all the successfully parsed informations.
-
-__Example:__
+Import the default function and pass a release name and an optional section.
 
 ```js
 import ReleaseParser from 'release-parser'
 
-const release = ReleaseParser( '24.S02E02.9.00.Uhr.bis.10.00.Uhr.German.DL.TV.Dubbed.DVDRip.SVCD.READ.NFO-c0nFuSed', 'tv' )
+const release = ReleaseParser( 'Show.S01E01.German.1080p.WEB-GRP', 'tv' )
 
-=> {
-    release: '24.S02E02.9.00.Uhr.bis.10.00.Uhr.German.DL.TV.Dubbed.DVDRip.SVCD.READ.NFO-c0nFuSed',
-    title: '24',
-    titleExtra: '9 00 Uhr bis 10 00 Uhr',
-    group: 'c0nFuSed',
-    year: null,
-    date: null,
-    season: 2,
-    episode: 2,
-    disc: null,
-    flags: [ 'READNFO', 'TV Dubbed' ],
-    source: 'DVDRip',
-    format: 'SVCD',
-    resolution: null,
-    audio: null,
-    device: null,
-    os: null,
-    version: null,
-    language: { de: 'German' },
-    type: 'TV'
-}
+release.data.title                      // 'Show'
+release.get( 'episode' )                // 1
+release.has( 'season' )                 // true
+release.hasAttribute( 'web', 'source' ) // true
 ```
 
+### __Parsing multiple releases__
+
+Create an empty parser with `ReleaseParser()` or reuse an existing result. Each call to `parse(name, section)` returns the same parser and replaces its data. Saved data objects keep their values. Calling `parse()` without a name leaves the current result unchanged.
+
+```js
+const parser = ReleaseParser()
+const game = parser.parse( 'Orbit_Atari2600-GRP' ).getAll()
+const movie = parser.parse( 'Example.2024.4096p.WEB-GRP' ).data
+
+game.device       // 'Atari'
+movie.device      // null
+movie.resolution  // '4096p'
+```
+
+- `get(name)` returns a field value or `null`. `has(name)` checks whether the field is set.
+- `getAll()` returns the same object as `.data`.
+- `isType(name)` checks the parser's detection rules for `sports`, `bookware`, `music`, `ebook` or `abook`. Use `get('type')` for the final classification.
+- `toString()` formats the current result for display.
 
 ### __CLI__
 
@@ -101,7 +98,8 @@ $ release-parser 24.S02E02.9.00.Uhr.bis.10.00.Uhr.German.DL.TV.Dubbed.DVDRip.SVC
         device: null,
         os: null,
         version: null,
-        language: { de: 'German' },
+        language: { de: 'German', multi: 'Multilingual' },
+        country: null,
         type: 'TV'
     }
 ```
