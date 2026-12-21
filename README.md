@@ -19,7 +19,7 @@ This library parses scene release names and splits the data into smaller, simple
 
 The applied rules are mostly based on studying the [existing collection of Scene rules](https://scenerules.org/) and other release examples from a PreDB, since a lot of releases are not named correctly (specially older ones).
 
-The approach was to implement an algorithm that can really parse a variety of scene releases from all decades. The main test file covers some more complex names.
+The approach was to implement an algorithm that can really parse a variety of scene releases from all decades. The tests in `tests/` cover complex examples across twelve release categories.
 
 
 ### __Instructions__
@@ -105,6 +105,25 @@ $ release-parser 24.S02E02.9.00.Uhr.bis.10.00.Uhr.German.DL.TV.Dubbed.DVDRip.SVC
 ```
 
 That's it!
+
+### __Development__
+
+Vitest 5 supports Node.js 22.12 or later on the 22.x line, 24.x and 26 or later. These requirements apply to the development tools only.
+
+```sh
+npm install
+npm test
+npm run test:watch
+```
+
+Run a single release with an optional section, or put one release per line in the local file `tests/releases.txt` for batch debugging.
+
+```sh
+npm run debug -- "Show.S01E01.German.1080p.WEB-GRP" tv
+npm run debug -- --file
+```
+
+Run `npm start` to watch for parser changes and repeat the debug command. Pass a release and section after `--` to replace the default example.
 
 ### __Found any Bugs?__
 

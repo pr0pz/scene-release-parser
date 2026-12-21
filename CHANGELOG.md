@@ -2,6 +2,19 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.7.0 - 2026-12-21
+
+### Added
+
+- Added `npm run debug` for inspecting one release or a local list of releases.
+- Added project instructions and a `$publish` skill for GitHub and npm releases.
+
+### Changed
+
+- Migrated all 106 tests to Vitest and split parser cases into 12 categories with individual field checks.
+- Replaced nodemon with Node.js watch mode and added `npm run test:watch`.
+- Limited the npm package to the parser, CLI, TypeScript declarations, README and package metadata.
+
 ## 1.6.2 - 2026-12-21
 
 ### Fixed

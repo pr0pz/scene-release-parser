@@ -1,0 +1,61 @@
+---
+name: publish
+description: Prepare or publish release-parser on GitHub and npm. Use for release previews and publication requests. Show the version tag and complete commit body for approval before committing.
+---
+
+# Publish Scene Release Parser
+
+Work from the JS repository root. For a preview, use a disposable copy with local tags and all intended edits. Stop after showing the proposed commit. Only perform the actions the user requested and approved.
+
+## 1. Check the starting point
+
+- Inspect `git status --short --branch`, staged and unstaged diffs, new files, the latest reachable stable version tag and changes since it. Keep unrelated work out of the release and preserve unrelated staged changes.
+- For publication, verify the origin is `pr0pz/scene-release-parser`, check authentication for the requested destinations, fetch tags and confirm the branch includes the remote tip. Check local and remote tags, GitHub releases and npm versions for collisions.
+- Install missing development dependencies with `npm install`. Run the full `npm test` suite and require a nonempty, passing result. Stop on failure and report the failing tests.
+
+## 2. Prepare metadata
+
+Set `base` to the previous tag, `version` to the new bare X.Y.Z and `tag="v$version"`. Prefer the user's version, then a suitable higher version already in `package.json`, otherwise choose a SemVer bump. Use patch for fixes, minor for compatible features and major for breaking changes.
+
+Set `package.json` to the new version. Update the file-level `@version` only in changed package sources, including the CLI and type declarations. Keep the lockfile untracked.
+
+Prepend or complete one `## X.Y.Z - YYYY-MM-DD` entry in `CHANGELOG.md` using today's date. Preserve older entries. Write concise English bullets under relevant Keep a Changelog headings. Include migration steps when usage changes and link only verified issues.
+
+## 3. Check the proposed release
+
+Stage reviewed paths explicitly, including deletions. Use a separate index if unrelated work is staged. Inspect the complete staged diff and run `git diff --cached --check`. Test the exact staged tree in isolation if other changes are present.
+
+Run `npm test` and `npm pack --dry-run --json`. Verify the package name, version and contents. Keep tests, debug data and agent files out of the package. For npm publication, pack the reviewed tree into a temporary directory, install the tarball in a clean project and check the ESM import, CLI and TypeScript declarations. Retain the checked tarball and its integrity value.
+
+Run each step separately and stop on error. Extract the staged notes with the bundled helper.
+
+```sh
+notes=$(mktemp)
+node .agents/skills/publish/scripts/release-notes.js "$base" "$version" > "$notes"
+message=$(mktemp)
+printf '%s\n\n' "$tag" > "$message"
+cat "$notes" >> "$message"
+cat "$message"
+```
+
+Show the entire commit message in chat. Wait for explicit approval before committing. Keep the subject equal to the version tag and the body identical to the notes.
+
+## 4. Commit and tag
+
+Verify the staged changes and message still match the approved proposal. If they changed, repeat the affected checks and request approval again.
+
+```sh
+git commit --cleanup=verbatim -F "$message"
+git show -s --format=format:%B HEAD | cmp - "$message"
+git show --stat -1
+git tag "$tag" HEAD
+```
+
+Stop here for a local release.
+
+## 5. Publish and verify
+
+- Push the reviewed branch and only the approved lightweight tags. Verify each remote ref with `git ls-remote` before publishing.
+- For GitHub, use `gh release create "$tag" --verify-tag --title "$tag" --notes-file "$notes"` and verify the tag, title, body, URL and published status with `gh release view`.
+- For npm, confirm the intended registry and dist-tag. Publish the exact checked tarball with `npm publish "$tarball" --tag latest` for a stable release. Verify `npm view "release-parser@$version" dist.integrity` against the tarball and check `npm view release-parser dist-tags`.
+- Report test results, commit, version and release links. On partial failure, inspect local and remote state and resume only missing steps with the same commit, tag, notes and tarball. Stop on conflicting content. Never force-push or overwrite a release.

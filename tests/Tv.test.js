@@ -1,0 +1,283 @@
+import { test, expect } from 'vitest'
+import ReleaseParser from '../ReleaseParser.js'
+
+test( 'TV #1 - Multiple episodes: 01-02', () =>
+{
+	const parser = ReleaseParser( 'Full.Metal.Panic.Eps.01-02.INTERNAL.SVCD.DVDrip.DUBBED.DIRFIX-USAnime', 'SVCD' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Full Metal Panic' )
+	expect( parser.get( 'group' ) ).toBe( 'USAnime' )
+	expect( parser.get( 'episode' ) ).toBe( '01-02' )
+	expect( parser.get( 'flags' ) ).toEqual( [ 'DIRFiX', 'Dubbed', 'Internal' ] )
+	expect( parser.get( 'source' ) ).toBe( 'DVDRip' )
+	expect( parser.get( 'format' ) ).toBe( 'SVCD' )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #2 - Special season + episode pattern: S2.E07', () =>
+{
+	const parser = ReleaseParser( '24.Twenty.Four.S2.E07.German.DVDRiP.Line.Dubbed.SVCD-SOF', 'SVCD' )
+
+	expect( parser.get( 'title' ) ).toBe( '24 Twenty Four' )
+	expect( parser.get( 'group' ) ).toBe( 'SOF' )
+	expect( parser.get( 'season' ) ).toBe( 2 )
+	expect( parser.get( 'episode' ) ).toBe( 7 )
+	expect( parser.get( 'flags' ) ).toEqual( [ 'Line dubbed' ] )
+	expect( parser.get( 'source' ) ).toBe( 'DVDRip' )
+	expect( parser.get( 'format' ) ).toBe( 'SVCD' )
+	expect( parser.get( 'language' ) ).toEqual( { de: 'German' } )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #3 - Lots of numbers in title', () =>
+{
+	const parser = ReleaseParser( '24.S02E02.9.00.Uhr.bis.10.00.Uhr.German.DL.TV.Dubbed.DVDRip.SVCD.READ.NFO-c0nFuSed', 'TV' )
+
+	expect( parser.get( 'title' ) ).toBe( '24' )
+	expect( parser.get( 'titleExtra' ) ).toBe( '9 00 Uhr bis 10 00 Uhr' )
+	expect( parser.get( 'group' ) ).toBe( 'c0nFuSed' )
+	expect( parser.get( 'season' ) ).toBe( 2 )
+	expect( parser.get( 'episode' ) ).toBe( 2 )
+	expect( parser.get( 'flags' ) ).toEqual( [ 'READNFO', 'TV Dubbed' ] )
+	expect( parser.get( 'source' ) ).toBe( 'DVDRip' )
+	expect( parser.get( 'format' ) ).toBe( 'SVCD' )
+	expect( parser.get( 'language' ) ).toEqual( { de: 'German', multi: 'Multilingual' } )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #4', () =>
+{
+	const parser = ReleaseParser( 'Direct.Talk.S09E09.Mizutani.Yoshihiro.Relief.Beds.Made.of.Cardboard.1080p.HDTV.H264-DARKFLiX', 'tv' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Direct Talk' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Mizutani Yoshihiro Relief Beds Made of Cardboard' )
+	expect( parser.get( 'group' ) ).toBe( 'DARKFLiX' )
+	expect( parser.get( 'season' ) ).toBe( 9 )
+	expect( parser.get( 'episode' ) ).toBe( 9 )
+	expect( parser.get( 'source' ) ).toBe( 'HDTV' )
+	expect( parser.get( 'format' ) ).toBe( 'h264' )
+	expect( parser.get( 'resolution' ) ).toBe( '1080p' )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #5 - No episode title given', () =>
+{
+	const parser = ReleaseParser( 'Dark.Net.S01E06.DOC.SUBFRENCH.720p.WEBRip.x264-TiMELiNE', 'tv' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Dark Net' )
+	expect( parser.get( 'titleExtra' ) ).toBeNull()
+	expect( parser.get( 'group' ) ).toBe( 'TiMELiNE' )
+	expect( parser.get( 'season' ) ).toBe( 1 )
+	expect( parser.get( 'episode' ) ).toBe( 6 )
+	expect( parser.get( 'flags' ) ).toEqual( [ 'Docu', 'Subbed' ] )
+	expect( parser.get( 'source' ) ).toBe( 'WEB' )
+	expect( parser.get( 'format' ) ).toBe( 'x264' )
+	expect( parser.get( 'resolution' ) ).toBe( '720p' )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #6 - Old season + episode pattern: 2x14', () =>
+{
+	const parser = ReleaseParser( 'The.X-Files.2x14.Die.Hand.Die.Verletzt.DVDRip.XviD.MultiDub-VeLVeT', 'tv' )
+
+	expect( parser.get( 'title' ) ).toBe( 'The X-Files' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Die Hand Die Verletzt' )
+	expect( parser.get( 'group' ) ).toBe( 'VeLVeT' )
+	expect( parser.get( 'season' ) ).toBe( 2 )
+	expect( parser.get( 'episode' ) ).toBe( 14 )
+	expect( parser.get( 'flags' ) ).toEqual( [ 'Dubbed' ] )
+	expect( parser.get( 'source' ) ).toBe( 'DVDRip' )
+	expect( parser.get( 'format' ) ).toBe( 'XViD' )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #7 - Whole season without episode', () =>
+{
+	const parser = ReleaseParser( 'Riverdale.US.S05.PROPER.FRENCH.WEB.x264-STRINGERBELL', 'tv' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Riverdale' )
+	expect( parser.get( 'group' ) ).toBe( 'STRINGERBELL' )
+	expect( parser.get( 'season' ) ).toBe( 5 )
+	expect( parser.get( 'episode' ) ).toBeNull()
+	expect( parser.get( 'flags' ) ).toEqual( [ 'Proper' ] )
+	expect( parser.get( 'source' ) ).toBe( 'WEB' )
+	expect( parser.get( 'format' ) ).toBe( 'x264' )
+	expect( parser.get( 'language' ) ).toEqual( { fr: 'French' } )
+	expect( parser.get( 'country' ) ).toBe( 'US' )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #8 - Episode is 0 (needs dirfix but works)', () =>
+{
+	const parser = ReleaseParser( '72.Cutest.Animals.S01E0.German.DL.Doku.1080p.WEB.x264-BiGiNT', 'tv' )
+
+	expect( parser.get( 'title' ) ).toBe( '72 Cutest Animals' )
+	expect( parser.get( 'group' ) ).toBe( 'BiGiNT' )
+	expect( parser.get( 'season' ) ).toBe( 1 )
+	expect( parser.get( 'episode' ) ).toBe( '0' )
+	expect( parser.get( 'flags' ) ).toEqual( [ 'Docu' ] )
+	expect( parser.get( 'source' ) ).toBe( 'WEB' )
+	expect( parser.get( 'format' ) ).toBe( 'x264' )
+	expect( parser.get( 'resolution' ) ).toBe( '1080p' )
+	expect( parser.get( 'language' ) ).toEqual( { de: 'German', multi: 'Multilingual' } )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #9 - P2P with multi Audio and no extra title', () =>
+{
+	const parser = ReleaseParser( 'Gilmore.Girls.S05E01.720p.WEB-DL.AAC2.0.H.264-tK', 'tv' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Gilmore Girls' )
+	expect( parser.get( 'titleExtra' ) ).toBeNull()
+	expect( parser.get( 'group' ) ).toBe( 'tK' )
+	expect( parser.get( 'season' ) ).toBe( 5 )
+	expect( parser.get( 'episode' ) ).toBe( 1 )
+	expect( parser.get( 'source' ) ).toBe( 'WEB' )
+	expect( parser.get( 'format' ) ).toBe( 'h264' )
+	expect( parser.get( 'resolution' ) ).toBe( '720p' )
+	expect( parser.get( 'audio' ) ).toEqual( [ 'AAC', '2.0' ] )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #10 - Year before Season + Episode', () =>
+{
+	const parser = ReleaseParser( 'Halo.2022.S01E06.POLISH.720p.WEB.H264-A4O', 'tv' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Halo' )
+	expect( parser.get( 'group' ) ).toBe( 'A4O' )
+	expect( parser.get( 'year' ) ).toBe( 2022 )
+	expect( parser.get( 'season' ) ).toBe( 1 )
+	expect( parser.get( 'episode' ) ).toBe( 6 )
+	expect( parser.get( 'source' ) ).toBe( 'WEB' )
+	expect( parser.get( 'format' ) ).toBe( 'h264' )
+	expect( parser.get( 'resolution' ) ).toBe( '720p' )
+	expect( parser.get( 'language' ) ).toEqual( { pl: 'Polish' } )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #11 - Multiple lang in wrong format', () =>
+{
+	const parser = ReleaseParser( 'New.Amsterdam.2018.2x12.14.Anni.2.Mesi.8.Giorni.ITA-ENG.1080p.WEBMux.x264-NovaRi', 'tv' )
+
+	expect( parser.get( 'title' ) ).toBe( 'New Amsterdam' )
+	expect( parser.get( 'titleExtra' ) ).toBe( '14 Anni 2 Mesi 8 Giorni' )
+	expect( parser.get( 'group' ) ).toBe( 'NovaRi' )
+	expect( parser.get( 'year' ) ).toBe( 2018 )
+	expect( parser.get( 'season' ) ).toBe( 2 )
+	expect( parser.get( 'episode' ) ).toBe( 12 )
+	expect( parser.get( 'source' ) ).toBe( 'WEB' )
+	expect( parser.get( 'format' ) ).toBe( 'x264' )
+	expect( parser.get( 'resolution' ) ).toBe( '1080p' )
+	expect( parser.get( 'language' ) ).toEqual( { en: 'English', it: 'Italian' } )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.toString() ).toContain( 'Language: English, Italian' )
+})
+
+test( 'TV - Episode title without a language or group', () =>
+{
+	const parser = ReleaseParser( 'New.Amsterdam.2018.S02E13.In.the.Graveyard.1080p.AMZN.Webrip.x265.10bit.EAC3.5.1.JBENTTAoE', 'tv' )
+
+	expect( parser.get( 'title' ) ).toBe( 'New Amsterdam' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'In the Graveyard' )
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+	expect( parser.get( 'year' ) ).toBe( 2018 )
+	expect( parser.get( 'season' ) ).toBe( 2 )
+	expect( parser.get( 'episode' ) ).toBe( 13 )
+	expect( parser.get( 'source' ) ).toBe( 'Amazon' )
+	expect( parser.get( 'format' ) ).toBe( 'x265' )
+	expect( parser.get( 'resolution' ) ).toBe( '1080p' )
+	expect( parser.get( 'audio' ) ).toEqual( [ '10BIT', 'EAC3', '5.1' ] )
+	expect( parser.get( 'language' ) ).toBeNull()
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #12 - rls with comma', () =>
+{
+	const parser = ReleaseParser( 'New.Amsterdam.2018.S02E12.14.Years,.2.Months,.8.Days.1080p.AMZN.Webrip.x265.10bit.EAC3.5.1.JBENTTAoE', 'tv' )
+
+	expect( parser.get( 'title' ) ).toBe( 'New Amsterdam' )
+	expect( parser.get( 'titleExtra' ) ).toBe( '14 Years 2 Months 8 Days' )
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+	expect( parser.get( 'year' ) ).toBe( 2018 )
+	expect( parser.get( 'season' ) ).toBe( 2 )
+	expect( parser.get( 'episode' ) ).toBe( 12 )
+	expect( parser.get( 'source' ) ).toBe( 'Amazon' )
+	expect( parser.get( 'format' ) ).toBe( 'x265' )
+	expect( parser.get( 'resolution' ) ).toBe( '1080p' )
+	expect( parser.get( 'audio' ) ).toEqual( [ '10BIT', 'EAC3', '5.1' ] )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #13 - Complete Disc instead of episode', () =>
+{
+	const parser = ReleaseParser( 'Tulsa.King.S01D03.German.ML.COMPLETE.PAL.DVD9-NAiB', 'DVDR' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Tulsa King' )
+	expect( parser.get( 'group' ) ).toBe( 'NAiB' )
+	expect( parser.get( 'season' ) ).toBe( 1 )
+	expect( parser.get( 'episode' ) ).toBeNull()
+	expect( parser.get( 'disc' ) ).toBe( 3 )
+	expect( parser.get( 'flags' ) ).toEqual( [ 'Complete' ] )
+	expect( parser.get( 'format' ) ).toBe( 'DVDR' )
+	expect( parser.get( 'resolution' ) ).toBe( 'PAL' )
+	expect( parser.get( 'language' ) ).toEqual( { de: 'German', multi: 'Multilingual' } )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #14 - Episode pattern at beginning of release name', () =>
+{
+	const parser = ReleaseParser( '4x4.Ule.ja.Umber.Autoga.Colombias.S01E09.EE.1080p.WEB.h264-EMX', 'PRE' )
+
+	expect( parser.get( 'title' ) ).toBe( '4x4 Ule ja Umber Autoga Colombias' )
+	expect( parser.get( 'group' ) ).toBe( 'EMX' )
+	expect( parser.get( 'season' ) ).toBe( 1 )
+	expect( parser.get( 'episode' ) ).toBe( 9 )
+	expect( parser.get( 'source' ) ).toBe( 'WEB' )
+	expect( parser.get( 'format' ) ).toBe( 'h264' )
+	expect( parser.get( 'resolution' ) ).toBe( '1080p' )
+	expect( parser.get( 'language' ) ).toEqual( { et: 'Estonian' } )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #15 - Docu with episode', () =>
+{
+	const parser = ReleaseParser( 'Speer.Et.Hitler.L.Architecte.Du.Diable.E03.FINAL.DOC.FRENCH.PDTV.XViD-BAWLS', 'tv-xvid' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Speer Et Hitler L Architecte Du Diable' )
+	expect( parser.get( 'group' ) ).toBe( 'BAWLS' )
+	expect( parser.get( 'episode' ) ).toBe( 3 )
+	expect( parser.get( 'flags' ) ).toEqual( [ 'Docu', 'Final' ] )
+	expect( parser.get( 'source' ) ).toBe( 'PDTV' )
+	expect( parser.get( 'format' ) ).toBe( 'XViD' )
+	expect( parser.get( 'language' ) ).toEqual( { fr: 'French' } )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #16 - French season and flags', () =>
+{
+	const parser = ReleaseParser( 'Friends.Saison5.Episode5-8.vo.subtitlefrench.DVDRIP.DivX-RoToTo', 'NDS' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Friends' )
+	expect( parser.get( 'group' ) ).toBe( 'RoToTo' )
+	expect( parser.get( 'season' ) ).toBe( 5 )
+	expect( parser.get( 'episode' ) ).toBe( '5-8' )
+	expect( parser.get( 'flags' ) ).toEqual( [ 'Subbed' ] )
+	expect( parser.get( 'source' ) ).toBe( 'DVDRip' )
+	expect( parser.get( 'format' ) ).toBe( 'DiVX' )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #17 - Multiple episodes: E01-E02', () =>
+{
+	const parser = ReleaseParser( 'The.Last.Frontier.2025.S01E01-E02.1080p.WEB.H264-ETHEL', 'TV' )
+
+	expect( parser.get( 'title' ) ).toBe( 'The Last Frontier' )
+	expect( parser.get( 'group' ) ).toBe( 'ETHEL' )
+	expect( parser.get( 'year' ) ).toBe( 2025 )
+	expect( parser.get( 'season' ) ).toBe( 1 )
+	expect( parser.get( 'episode' ) ).toBe( '01-02' )
+	expect( parser.get( 'source' ) ).toBe( 'WEB' )
+	expect( parser.get( 'format' ) ).toBe( 'h264' )
+	expect( parser.get( 'resolution' ) ).toBe( '1080p' )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})

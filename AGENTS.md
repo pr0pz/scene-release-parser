@@ -1,0 +1,12 @@
+# Scene Release Parser
+
+This JavaScript library parses scene release names into metadata. An optional section helps identify the release type.
+
+- Preserve the ESM default export, parser API, CLI and TypeScript definitions in `index.d.ts`. Keep string helpers local and avoid runtime dependencies.
+- `ReleaseParser.js` controls parsing. Order and repeated passes matter. Shared regexes and mappings live in `ReleasePatterns.js`.
+- Prefer the simplest change that covers confirmed cases. Reuse existing rules and parsing passes.
+- Check existing coverage first. Add a regression test only for distinct behavior. Extend an existing test if it just needs another assertion.
+- Keep Vitest tests in the matching category in `tests/`. Preserve titles. Use one `test()` per case without datasets. Assert individual `get()` values with `expect()`. Keep API and CLI tests in `Parser.test.js`.
+- For development use Node.js 22.12+ on 22.x, 24.x or 26+. Run `npm install` for setup and `npm test` after changes. Shared rules can affect multiple categories.
+- Use `npm run debug -- "release" "section"` for a single example or `npm run debug -- --file` for local `tests/releases.txt`.
+- Use `$publish` to prepare release previews and publish approved versions. Keep the existing lockfile policy.
