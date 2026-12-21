@@ -2,6 +2,13 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.9.2 - 2026-12-21
+
+### Fixed
+
+- Fixed TV episodes with hyphenated titles or music tags being mistaken for music videos.
+- Fixed TV releases with `S00` or `E00` being mistaken for movies.
+
 ## 1.9.1 - 2026-12-21
 
 ### Changed
