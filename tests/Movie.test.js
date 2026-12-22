@@ -253,3 +253,12 @@ test( 'Movies #18 - DVD format joined to PAL', () =>
 
 	expect( parser.get( 'format' ) ).toBe( 'DVDR' )
 })
+
+test( 'Movies #19 - Fee in the title is not an episode number', () =>
+{
+	const parser = ReleaseParser( 'Finders.Fee.2001.PAL.COMPLETE.DVDR-T4MDVD', 'DVDR' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Movie' )
+	expect( parser.get( 'episode' ) ).toBeNull()
+	expect( parser.get( 'title' ) ).toBe( 'Finders Fee' )
+})

@@ -75,3 +75,36 @@ test( 'Anime #5 - Extra title example', () =>
 	expect( parser.get( 'language' ) ).toEqual( { de: 'German', multi: 'Multilingual' } )
 	expect( parser.get( 'type' ) ).toBe( 'Anime' )
 })
+
+test( 'Anime #6 - Mixed-case group identifies anime without a section', () =>
+{
+	const parser = ReleaseParser( 'Kokoro.Connect.E12.720p.BluRay.x264-URANiME' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Anime' )
+	expect( parser.get( 'episode' ) ).toBe( 12 )
+})
+
+test( 'Anime #7 - Underscore between episode numbers', () =>
+{
+	const parser = ReleaseParser( 'Last.Exile.Eps.13_14.Dubbed.R1.DVDRip.SVCD-USAnime', 'SVCD' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Anime' )
+	expect( parser.get( 'episode' ) ).toBe( '13-14' )
+	expect( parser.get( 'titleExtra' ) ).toBeNull()
+})
+
+test( 'Anime #8 - Preserve the fractional part of an episode', () =>
+{
+	const parser = ReleaseParser( 'The.Promised.Neverland.2nd.Season.E05.5.German.2021.ANiME.DL.BDRiP.x264-STARS', 'ANiME' )
+
+	expect( parser.get( 'episode' ) ).toBe( 5 )
+	expect( parser.get( 'titleExtra' ) ).toBe( '5' )
+})
+
+test( 'Anime #9 - Repeated E in an episode range', () =>
+{
+	const parser = ReleaseParser( 'Blood.Plus.S01E01-E04.ANIME.SPANiSH.DVDRIP.X264-LPH', 'ANiME' )
+
+	expect( parser.get( 'episode' ) ).toBe( '01-04' )
+	expect( parser.get( 'titleExtra' ) ).toBeNull()
+})

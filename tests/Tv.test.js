@@ -6,12 +6,13 @@ test( 'TV #1 - Multiple episodes: 01-02', () =>
 	const parser = ReleaseParser( 'Full.Metal.Panic.Eps.01-02.INTERNAL.SVCD.DVDrip.DUBBED.DIRFIX-USAnime', 'SVCD' )
 
 	expect( parser.get( 'title' ) ).toBe( 'Full Metal Panic' )
+	expect( parser.get( 'titleExtra' ) ).toBeNull()
 	expect( parser.get( 'group' ) ).toBe( 'USAnime' )
 	expect( parser.get( 'episode' ) ).toBe( '01-02' )
 	expect( parser.get( 'flags' ) ).toEqual( [ 'DIRFiX', 'Dubbed', 'Internal' ] )
 	expect( parser.get( 'source' ) ).toBe( 'DVDRip' )
 	expect( parser.get( 'format' ) ).toBe( 'SVCD' )
-	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'type' ) ).toBe( 'Anime' )
 })
 
 test( 'TV #2 - Special season + episode pattern: S2.E07', () =>
@@ -337,4 +338,13 @@ test( 'TV #21 - Title with hyphens wrongully parsed to MusicVideo', () =>
 	expect( parser.get( 'flags' ) ).toEqual( [ 'Final' ] )
 	expect( parser.get( 'language' ) ).toEqual( { fr: 'French' } )
 	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})
+
+test( 'TV #22 - Dated HDTV show without a season or episode', () =>
+{
+	const parser = ReleaseParser( 'Jimmy.Kimmel.2016.05.10.Russell.Crowe.720p.HDTV.x264-CROOKS', 'TV-HD-X264' )
+
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'title' ) ).toBe( 'Jimmy Kimmel' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Russell Crowe' )
 })

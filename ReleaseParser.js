@@ -678,6 +678,8 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 	 */
 	const guessTypeByParsedAttributes = () =>
 	{
+		if ( get( 'group' ).toLowerCase().includes( 'anime' ) ) return 'Anime';
+
 		let type = '';
 
 		// Match bookware
@@ -719,6 +721,16 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 			|| hasAttribute( patterns.flagsMusic, 'flags' )
 		)
 		{
+			// XXX can be the album title before the release year.
+			if (
+				hasAttribute( 'XXX', 'flags' )
+				&& has( 'year' )
+				&& !hasAttribute( patterns.formatsVideo, 'format' )
+				&& new RegExp( `-XXX-.*${patterns.REGEX_YEAR_SIMPLE}[._)-]`, 'i' ).test( releaseName )
+			) removeFlag( 'XXX' );
+
+			if ( hasAttribute( [ 'XXX', 'Imageset' ], 'flags' ) ) return 'XXX';
+
 			type = 'Music';
 
 			// Games = if device was found or game related flags
@@ -806,8 +818,8 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 			{
 				type = 'MusicVideo';
 			}
-			// Probably movie if not episode and season given
-			else if ( !has( 'episode' ) && !has( 'season' ) )
+			// A TV source alone can also indicate a movie.
+			else if ( !has( 'episode' ) && !has( 'season' ) && !has( 'date' ) )
 			{
 				type = 'Movie';
 			}

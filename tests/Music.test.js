@@ -657,3 +657,21 @@ test( 'Music - Country code at the end of the artist name', () =>
 	expect( parser.get( 'title' ) ).toBe( 'Runaways UK' )
 	expect( parser.get( 'country' ) ).toBeNull()
 })
+
+test( 'Music #68 - XXX as an album title before the source and year', () =>
+{
+	const parser = ReleaseParser( 'Danny_Brown-XXX-CD-FLAC-2011-THEVOiD', 'FLAC' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Music' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'XXX' )
+	expect( parser.get( 'flags' ) ).toBeNull()
+})
+
+test( 'Music #69 - XXX Radio in the show name', () =>
+{
+	const parser = ReleaseParser( 'Mau_P_-_XXX_Radio-SAT-05-13-2024-TALiON', 'MP3' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Music' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'XXX Radio' )
+	expect( parser.get( 'flags' ) ).toBeNull()
+})

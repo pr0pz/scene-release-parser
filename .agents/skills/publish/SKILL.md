@@ -5,17 +5,30 @@ description: Prepare or publish release-parser on GitHub and npm. Use for releas
 
 # Publish Scene Release Parser
 
-Work from the JS repository root. For a preview, use a disposable copy with local tags and all intended edits. Stop after showing the proposed commit. Only perform the actions the user requested and approved.
+Work from the JS repository root. For a preview, use a disposable copy with the full branch history, local tags and all intended edits. Stop after showing the proposed commit. Only perform the actions the user requested and approved.
 
 ## 1. Check the starting point
 
-- Inspect `git status --short --branch`, staged and unstaged diffs, new files, the latest reachable stable version tag and changes since it. Keep unrelated work out of the release and preserve unrelated staged changes.
+- Inspect `git status --short --branch`, staged and unstaged diffs and untracked files.
 - For publication, verify the origin is `pr0pz/scene-release-parser`, check authentication for the requested destinations, fetch tags and confirm the branch includes the remote tip. Check local and remote tags, GitHub releases and npm versions for collisions.
 - Install missing development dependencies with `npm install`. Run the full `npm test` suite and require a nonempty, passing result. Stop on failure and report the failing tests.
 
+Use the latest stable version tag reachable from the release branch as `base`. Include every commit since it, even with a clean working tree. Keep the existing history and prepare one release commit and one tag for the whole range.
+
+```sh
+base=$(git tag --merged HEAD --sort=-version:refname | grep -Ex 'v(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}' | head -n 1)
+test -n "$base" || exit 1
+git log --reverse --oneline "refs/tags/$base..HEAD"
+git diff "refs/tags/$base" HEAD
+```
+
+- If no stable tag was found, resolve the base before continuing.
+- Review the commits together with intended local changes, including new files, moves and deletions. Preserve unrelated local work and staging.
+- Before editing metadata, compare the intended tree with the tag. Stop if there is no net change. Use the cumulative diff for SemVer, source `@version` updates and the changelog. Describe each surviving change once and omit reverted changes.
+
 ## 2. Prepare metadata
 
-Set `base` to the previous tag, `version` to the new bare X.Y.Z and `tag="v$version"`. Prefer the user's version, then a suitable higher version already in `package.json`, otherwise choose a SemVer bump. Use patch for fixes, minor for compatible features and major for breaking changes.
+Set `version` to the new bare X.Y.Z and `tag="v$version"`. Prefer the user's version, then a suitable higher version already in `package.json`, otherwise choose a SemVer bump. Use patch for fixes, minor for compatible features and major for breaking changes.
 
 Set `package.json` to the new version. Update the file-level `@version` only in changed package sources, including the CLI and type declarations. Keep the lockfile untracked.
 
@@ -27,9 +40,11 @@ Prepend or complete one `## X.Y.Z - YYYY-MM-DD` entry in `CHANGELOG.md` using to
 
 ## 3. Check the proposed release
 
-Stage reviewed paths explicitly, including deletions. Use a separate index if unrelated work is staged. Inspect the complete staged diff and run `git diff --cached --check`. Test the exact staged tree in isolation if other changes are present.
+Stage reviewed paths explicitly, including deletions. Use a separate index if unrelated work is staged. Inspect the release commit with `git diff --cached` and run `git diff --cached --check`. Test the exact staged tree in isolation if other changes are present.
 
 Run `npm test` and `npm pack --dry-run --json`. Verify the package name, version and contents. Keep tests, debug data and agent files out of the package. For npm publication, pack the reviewed tree into a temporary directory, install the tarball in a clean project and check the ESM import, CLI and TypeScript declarations. Retain the checked tarball and its integrity value.
+
+Verify the entire release with `git diff --cached "refs/tags/$base"` and `git diff --cached --check "refs/tags/$base"`. Confirm that the changelog covers the full range.
 
 Run each step separately and stop on error. Extract the staged notes with the bundled helper.
 
@@ -39,6 +54,8 @@ node .agents/skills/publish/scripts/release-notes.js "$base" "$version" > "$note
 ```
 
 ## 4. Show the complete commit message and wait
+
+Show the base tag, the count and list of commits since it (short hashes and subjects), and the local changes included in the release. Keep this overview separate from the commit message.
 
 Use only the exact version tag (`vX.Y.Z`) as the commit subject. Follow it with one blank line and the complete release notes. Describe breaking changes in the notes.
 

@@ -52,3 +52,28 @@ test( 'XXX #4 - VR180 with 3630p resolution', () =>
 	expect( parser.get( 'flags' ) ).toEqual( [ 'VR180', 'XXX' ] )
 	expect( parser.get( 'resolution' ) ).toBe( '3630p' )
 })
+
+test( 'XXX #5 - Hyphenated imageset publisher takes precedence over music', () =>
+{
+	const parser = ReleaseParser( 'Met-Art.com_14.10.29.Nancy.A.Jouer.XXX.IMAGESET-FuGLi', 'XXX-iMAGESET' )
+
+	expect( parser.get( 'type' ) ).toBe( 'XXX' )
+	expect( parser.get( 'title' ) ).toBe( 'Met-Art.com' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Nancy A Jouer' )
+})
+
+test( 'XXX #6 - A year before the flag does not indicate an album', () =>
+{
+	const parser = ReleaseParser( 'Ddf-Cup_Com_-_Adrianna_O_2003_November_20-XXX-koCZka', 'XXX' )
+
+	expect( parser.get( 'type' ) ).toBe( 'XXX' )
+	expect( parser.get( 'year' ) ).toBe( 2003 )
+})
+
+test( 'XXX #7 - Video format with a year after the flag', () =>
+{
+	const parser = ReleaseParser( 'Doda-XXX-PL-x264-2011-WMVA', 'XXX' )
+
+	expect( parser.get( 'type' ) ).toBe( 'XXX' )
+	expect( parser.get( 'format' ) ).toBe( 'x264' )
+})

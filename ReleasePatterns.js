@@ -10,7 +10,7 @@ const regexYear = '(19\\d[\\dx]|20\\d[\\dx])';
 const regexDate = '(\\d{2}|\\d{4})[._-](\\d{2})[._-](\\d{2}|\\d{4})';
 const regexTitle = '([\\w&.()-]+?)'; // last ? = JS fix for ungreedy
 const regexEpisodeTv =
-	'(?<!^)(?:(?:(?:[ST]|saison|staffel|temp)[._-]?\\d+)?[._-]?(?:ep?|o[av]+[._-]?|eps[._-]?|episode[._-]?)[\\d-]+|\\d+x\\d+|[STD]\\d+)';
+	'(?<!^)(?:(?:(?:[ST]|saison|staffel|temp)[._-]?\\d+)?[._-]?(?:ep?|o[av]+[._-]?|eps[._-]?|episode[._-]?)[\\d-]+(?:[-_]e?\\d+)?|\\d+x\\d+|[STD]\\d+)';
 const regexVersionText = '(?:v(?:ersione?)?|Updated?[._-]?v?|Build)';
 const regexVersion = `${regexVersionText}[._-]?([\\d.]+[a-z\\d]{0,3}(?!.gage))`;
 const regexDisc = '(?:s\\d+[._-]?)?(?:d|di[cks][cks]|cd|dvd)[._-]?(\\d+)';
@@ -39,7 +39,7 @@ const patterns = {
 	// REGEX_OS : ''
 	// Episode pattern matches: S01E01 / 1x01 / E(PS)1 / OVA1 / F123 / Folge_123 / Episode 1 / Issue 1 etc.
 	// Good for tv and audiobook rls
-	REGEX_EPISODE: `(?:(?:s\\d+[._-]?)?(?:ep?s?|episode|o[av]+|f(?:olge)?)[._-]?([\\de_-]+)|(?:\\d+x)(\\d+))`,
+	REGEX_EPISODE: `(?:(?:s\\d+[._-]?)?(?:ep?s?|episode|o[av]+|f(?:olge)?)[._-]?(\\d[\\de_-]*)|(?:\\d+x)(\\d+))`,
 	REGEX_EPISODE_OTHER:
 		'(?:ep?|se[._-]?|eps[._-]?|episode[._-]?|f(?:olge[._-]?)?|band[._-]?|issue[._-]?|ausgabe[._-]?|n[or]?[._-]?|(?:silber[._-])?edition[._-]?|sets?[._-]?)([\\d_-]+)',
 	REGEX_EPISODE_TV: regexEpisodeTv,
@@ -656,7 +656,7 @@ const patterns = {
 		x64: 'x64', // software
 		x86: 'x86', // software
 		XSCale: 'Xscale', // software
-		XXX: 'XXX',
+		XXX: 'XXX(?!.radio)',
 	},
 
 	// Format: DE + EN + NL / FR / IT / ES
