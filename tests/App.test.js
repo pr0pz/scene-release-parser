@@ -22,6 +22,7 @@ test( 'Apps #2', () =>
 	expect( parser.get( 'os' ) ).toBe( 'Windows' )
 	expect( parser.get( 'version' ) ).toBe( '1.8.1.2082' )
 	expect( parser.get( 'type' ) ).toBe( 'App' )
+	expect( parser.get( 'section' ) ).toBe( 'APPS' )
 })
 
 test( 'Apps #3', () =>
@@ -33,6 +34,7 @@ test( 'Apps #3', () =>
 	expect( parser.get( 'flags' ) ).toEqual( [ 'Update' ] )
 	expect( parser.get( 'version' ) ).toBe( '1.03' )
 	expect( parser.get( 'type' ) ).toBe( 'Game' )
+	expect( parser.get( 'section' ) ).toBe( 'GAMES-0DAY' )
 })
 
 test( 'Apps #4', () =>
@@ -94,6 +96,7 @@ test( 'Apps #8 - Symbian App - dont falsely parse episode and season', () =>
 	expect( parser.get( 'os' ) ).toBe( 'Symbian' )
 	expect( parser.get( 'version' ) ).toBe( '1.v1' )
 	expect( parser.get( 'type' ) ).toBe( 'App' )
+	expect( parser.get( 'section' ) ).toBe( 'APPS-MOBiLE' )
 })
 
 test( 'Apps #9 - Win stuff', () =>
@@ -107,4 +110,28 @@ test( 'Apps #9 - Win stuff', () =>
 	expect( parser.get( 'os' ) ).toBe( 'Windows' )
 	expect( parser.get( 'version' ) ).toBe( '1.2' )
 	expect( parser.get( 'type' ) ).toBe( 'App' )
+})
+
+test( 'App section retains the 0day hint', () =>
+{
+	const parser = ReleaseParser( 'ElectraSoft.32bit.Email.Broadcaster.v25.10.31.Incl.Keygen-RLTS', 'APPS-0DAY' )
+
+	expect( parser.get( 'type' ) ).toBe( 'App' )
+	expect( parser.get( 'section' ) ).toBe( 'APPS-0DAY' )
+})
+
+test( 'Mobile OS selects the mobile section without a device', () =>
+{
+	const parser = ReleaseParser( 'Duolingo.Language.Lessons.v6.67.ANDROiD-rGPDA' )
+
+	expect( parser.get( 'type' ) ).toBe( 'App' )
+	expect( parser.get( 'section' ) ).toBe( 'APPS-MOBiLE' )
+})
+
+test( 'Cover flag takes precedence over the app type', () =>
+{
+	const parser = ReleaseParser( 'SF.CD-Cover.v2.01.Win9xNT.Registered-TRPS' )
+
+	expect( parser.get( 'type' ) ).toBe( 'App' )
+	expect( parser.get( 'section' ) ).toBe( 'COVERS' )
 })

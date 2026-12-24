@@ -11,6 +11,7 @@ test( 'Game #1', () =>
 	expect( parser.get( 'device' ) ).toBe( 'Nintendo Switch' )
 	expect( parser.get( 'version' ) ).toBe( '1.0.0.3' )
 	expect( parser.get( 'type' ) ).toBe( 'Game' )
+	expect( parser.get( 'section' ) ).toBe( 'NSW' )
 })
 
 test( 'Game #2 - Simple with device', () =>
@@ -47,6 +48,7 @@ test( 'Game #4 - Console disc', () =>
 	expect( parser.get( 'resolution' ) ).toBe( 'PAL' )
 	expect( parser.get( 'device' ) ).toBe( 'Nintendo WII' )
 	expect( parser.get( 'type' ) ).toBe( 'Game' )
+	expect( parser.get( 'section' ) ).toBe( 'Wii' )
 })
 
 test( 'Game - Numbered Atari console', () =>
@@ -100,4 +102,30 @@ test( 'Game #5 - Dreamcast abbreviation DC', () =>
 	expect( parser.get( 'flags' ) ).toBeNull()
 	expect( parser.get( 'device' ) ).toBe( 'Sega Dreamcast' )
 	expect( parser.get( 'type' ) ).toBe( 'Game' )
+})
+
+test( 'Versioned game update with a section hint', () =>
+{
+	const parser = ReleaseParser( 'Surviving.Mars.Relaunched.Feeding.the.Future.Update.v1.1.1-RUNE', 'GAMES-DOX' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Game' )
+	expect( parser.get( 'section' ) ).toBe( 'GAMES-DOX' )
+})
+
+test( 'NCAA Football with a console and no matchup', () =>
+{
+	const parser = ReleaseParser( 'NCAA.Football.2007.USA.UMDRiP.READNFO.PSP-SUSHi', 'PSP' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Game' )
+	expect( parser.get( 'section' ) ).toBe( 'PSP' )
+})
+
+test( 'A PS2 disc takes precedence over a sports match', () =>
+{
+	const parser = ReleaseParser( 'WWE.Smackdown.vs.RAW.2006.PS2DVD-Allstars', 'SPORTS' )
+
+	expect( parser.get( 'source' ) ).toBe( 'Console Disc' )
+	expect( parser.get( 'device' ) ).toBe( 'Playstation 2' )
+	expect( parser.get( 'type' ) ).toBe( 'Game' )
+	expect( parser.get( 'section' ) ).toBe( 'PS2' )
 })

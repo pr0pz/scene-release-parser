@@ -12,6 +12,7 @@ test( 'Ebook #1 - Basic with title and title extra', () =>
 	expect( parser.get( 'flags' ) ).toEqual( [ 'Comic' ] )
 	expect( parser.get( 'format' ) ).toBe( 'Hybrid' )
 	expect( parser.get( 'type' ) ).toBe( 'eBook' )
+	expect( parser.get( 'section' ) ).toBe( 'EBOOK' )
 })
 
 test( 'Ebook #2 - Newspaper with date (09.28.2021) = 28.09.2021 (reformatted)', () =>
@@ -159,4 +160,12 @@ test( 'Ebook #12 - Issue is 0', () =>
 	expect( parser.get( 'flags' ) ).toEqual( [ 'Comic' ] )
 	expect( parser.get( 'format' ) ).toBe( 'Hybrid' )
 	expect( parser.get( 'type' ) ).toBe( 'eBook' )
+})
+
+test( 'An explicit ebook tag takes precedence over a bookware provider', () =>
+{
+	const parser = ReleaseParser( 'Syngress.BizTalk.Server.2000.EBook-JGT', 'EBOOK' )
+
+	expect( parser.get( 'type' ) ).toBe( 'eBook' )
+	expect( parser.get( 'section' ) ).toBe( 'EBOOK' )
 })

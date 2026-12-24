@@ -49,4 +49,13 @@ test( 'MusicVideo #3 - Dont parse DAT as source', () =>
 	expect( parser.get( 'format' ) ).toBe( 'x264' )
 	expect( parser.get( 'resolution' ) ).toBe( '720p' )
 	expect( parser.get( 'type' ) ).toBe( 'MusicVideo' )
+	expect( parser.get( 'section' ) ).toBe( 'MViD' )
+})
+
+test( 'Music Blu-ray source takes precedence over the codec', () =>
+{
+	const parser = ReleaseParser( 'An.Evening.With.Il.Divo.Live.In.Barcelona.2009.720p.MBluRay.x264-TREBLE' )
+
+	expect( parser.get( 'type' ) ).toBe( 'MusicVideo' )
+	expect( parser.get( 'section' ) ).toBe( 'MBLURAY' )
 })

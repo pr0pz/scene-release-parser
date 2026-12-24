@@ -39,6 +39,7 @@ test( 'Abook #3 - Other version of episode number (German: Folge 212)', () =>
 	expect( parser.get( 'source' ) ).toBe( 'WEB' )
 	expect( parser.get( 'language' ) ).toEqual( { de: 'German' } )
 	expect( parser.get( 'type' ) ).toBe( 'ABook' )
+	expect( parser.get( 'section' ) ).toBe( 'ABOOK' )
 })
 
 test( 'Abook #4', () =>

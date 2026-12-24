@@ -8,6 +8,7 @@
 // Reusable vars
 const regexYear = '(19\\d[\\dx]|20\\d[\\dx])';
 const regexDate = '(\\d{2}|\\d{4})[._-](\\d{2})[._-](\\d{2}|\\d{4})';
+const regexSportsSeason = '\\d{4}(?:-(?:\\d{4}|\\d{2}))?';
 const regexTitle = '([\\w&.()-]+?)'; // last ? = JS fix for ungreedy
 const regexEpisodeTv =
 	'(?<!^)(?:(?:(?:[ST]|saison|staffel|temp)[._-]?\\d+)?[._-]?(?:ep?|o[av]+[._-]?|eps[._-]?|episode[._-]?)[\\d-]+(?:[-_]e?\\d+)?|\\d+x\\d+|[STD]\\d+)';
@@ -25,6 +26,7 @@ const patterns = {
 		'/[._(-]%language_pattern%[._)-][._(-]?(?:%source%|%format%|%audio%|%flags%|%year%|%os%|%device%|%resolution%|bookware|[ae]book|(?:us|gbr|eng|nl|fi|fr|no|dk|de|se|ice)|multi|ml[._)-]|dl[._)-]|dual[._-]|%group%)/i',
 	// Find date
 	REGEX_DATE: regexDate,
+	REGEX_SPORTS_SEASON: regexSportsSeason,
 	// Special date with month name: 24th January 2002 / Sep. 2000 day 5 / January 2000 1
 	REGEX_DATE_MONTHNAME:
 		'(\\d{1,2})?(?:th|rd|st|nd)?[._-]?(%monthname%)[._-]?(\\d{1,2})?(?:th|rd|st|nd)?[._-]?(\\d{4})[._-]?(?:day[._-]?)?(\\d{1,2})?',
@@ -48,11 +50,11 @@ const patterns = {
 	// Season pattern matches: S01E01 / 1x01 / S01D01
 	REGEX_SEASON:
 		'/[._-](?:(?:[ST]|season[._-]?(?=\\d+[._-]disc[._-]?\\d)|saison[._-]?|staffel[._-]?|temp[._-]?)(\\d+)[._-]?(?:(?:ep?|eps[._-]?|episode[._-]?|f(?:olge[._-]?)|d|di[cks][cks][._-]?|cd[._-]?|dvd[._-]?)\\d+)?|(\\d+)(?:x\\d+))[._-]/i',
-	// Basic title pattern
-	REGEX_TITLE: regexTitle,
+	// The fallback must reach the last group separator, even with hyphens in the title.
+	REGEX_TITLE: regexTitle.replace( '+?', '+' ),
 	// Good for Ebooks
 	REGEX_TITLE_EBOOK:
-		`/^${regexTitle}[._(-]+(?:%year%|%language%|%flags%|%format%|%regex_date%|%regex_date_monthname%|ebook})[._)-]/i`, // ungreedy
+		`/^${regexTitle}[._(-]+(?:%year%|%language%|%flags%|%format%|%regex_date%|%regex_date_monthname%|ebook)[._)-]/i`, // ungreedy
 	// Good for Fonts
 	REGEX_TITLE_FONT: `/^${regexTitle}-/i`,
 	// Good for Movies
@@ -80,7 +82,7 @@ const patterns = {
 	REGEX_TITLE_TV: `/^${regexTitle}[._-](?:${regexEpisodeTv}|${regexDisc}[._)-])/i`, // ungreedy
 	REGEX_TITLE_TV_EPISODE: `/${regexEpisodeTv}[._-](?:${regexTitle}[._(-]+)?\\.+/i`, // ungreedy
 	REGEX_TITLE_TV_DATE:
-		`/^${regexTitle}[._(-]+(?:%regex_date%|%year%)[._)-]${regexTitle}??[._(-]?(?:%language%[._)-]|%resolution%|%source%|%flags%|%format%)/i`, // ungreedy
+		`/^${regexTitle}[._(-]+(?:%regex_date%|%year%)[._)-]${regexTitle}??[._(-]?(?<=[._(-])(?:%language%|%resolution%|%source%|%flags%|%format%)(?=[._)-]|$)/i`, // ungreedy
 	// Good for XXX paysite releases
 	REGEX_TITLE_XXX: `/^${regexTitle}[._(-]+(?:%year%|%language%[._)-]|%flags%)/i`, // ungreedy
 	// REGEX_TITLE_XXX_DATE: `/^${regexTitle}[._-](?:\\d+\\.){3}${regexTitle}[._-](?:xxx|%language%)/iU`,
@@ -122,6 +124,41 @@ const patterns = {
 		Movie: [ 'movie', '(?!tv).*26[45]', 'bluray', 'dvdr', 'xvid', 'divx' ],
 	},
 
+	// Map parsed attributes to PreDB section names.
+	SECTION_HD: [
+		'720p', '1080i', '1080p', '1920p', '2160p', '2700p', '2880p', '3072p', '3160p', '3600p', '4320p',
+	],
+	SECTION_FORMATS: {
+		MDVDR: 'MDVDR', DVDR: 'DVDR', MViD: 'MViD', FLAC: 'FLAC', MP3: 'MP3', AVC: 'AVC',
+		DiVX: 'XViD', XViD: 'XViD', VCD: 'VCD', CVCD: 'VCD', CVD: 'SVCD', SVCD: 'SVCD',
+		Bluray: 'BLURAY', MBluray: 'MBLURAY',
+		x264: 'X264', h264: 'X264', x265: 'X265', h265: 'X265', HEVC: 'X265',
+	},
+	SECTION_SOURCES: {
+		MDVDR: 'MDVDR', Bluray: 'BLURAY', MBluray: 'MBLURAY',
+		LP: 'ViNYL', 'Maxi Single': 'ViNYL', VLS: 'ViNYL', Vinyl: 'ViNYL',
+		Amazon: 'WEB', 'Amazon Freevee': 'WEB', ATVP: 'WEB', 'BBC iPlayer': 'WEB', BookMyShow: 'WEB',
+		Crave: 'WEB', Crunchyroll: 'WEB', 'DC Universe': 'WEB', DD: 'WEB', DDC: 'WEB',
+		'Disney Plus': 'WEB', 'Discovery Plus': 'WEB', 'Google Play': 'WEB', 'HBO Max': 'WEB', HLS: 'WEB',
+		Hotstar: 'WEB', Hulu: 'WEB', iTunes: 'WEB', 'Lionsgate Play': 'WEB', 'Movies Anywhere': 'WEB',
+		'MTV Networks': 'WEB', Mubi: 'WEB', Netflix: 'WEB', 'Paramount Plus': 'WEB', Peacock: 'WEB',
+		Showtime: 'WEB', Stan: 'WEB', Stream: 'WEB', Starz: 'WEB', VODRip: 'WEB',
+		'Web Single': 'WEB', WEB: 'WEB', 'WOW tv': 'WEB', 'YouTube Red': 'WEB',
+	},
+	SECTION_DEVICES: {
+		'Nintendo DS': 'NDS', 'Nintendo 3DS': '3DS', 'Nintendo GameBoy': 'GBC', 'Nintendo GameBoy Color': 'GBC',
+		'Nintendo GameBoy Advanced': 'GBA', 'Nintendo Gamecube': 'NGC', 'Nintendo Switch': 'NSW',
+		'Nintendo WII': 'Wii', 'Nintendo WII-U': 'Wii', 'Nokia N-Gage': 'APPS-MOBiLE',
+		Playstation: 'PSX', 'Playstation 2': 'PS2', 'Playstation 3': 'PS3', 'Playstation 4': 'PS4',
+		'Playstation 5': 'PS5', 'Playstation Portable': 'PSP', 'Playstation Vita': 'PSV',
+		'Microsoft Xbox': 'XBOX', 'Microsoft Xbox One': 'XBOX', 'Microsoft Xbox360': 'XBOX', 'Sega Dreamcast': 'DC',
+		'Nintendo Entertainment System': 'GAMES-NiNTENDO', 'Nintendo iQue Player': 'GAMES-NiNTENDO',
+		'Super Nintendo Entertainment System': 'GAMES-NiNTENDO',
+		'3DO': 'GAMES-CONSOLE', 'Bandai WonderSwan Color': 'GAMES-CONSOLE', 'Sega Mega CD': 'GAMES-CONSOLE',
+		'Sega Mega Drive': 'GAMES-CONSOLE', 'Sega Saturn': 'GAMES-CONSOLE', 'Tiger Telematics Gizmondo': 'GAMES-CONSOLE',
+		'VTech V.Flash': 'GAMES-CONSOLE',
+	},
+
 	// Video/Audio source patterns
 	SOURCE: {
 		// Bigger prio for music discs, so stuff in release title doesnt get parsed as source
@@ -144,15 +181,15 @@ const patterns = {
 		'CD Single': [ 'cds', 'cd[._-]?single', '(?<!web[._-]|maxi[._-])single(?=-(?:(?:19|20)\\d{2}|CD|FLAC)-)' ],
 		'Comedy Central': 'CC', // (P2P)
 		'Console Disc': [
-			'xbox.*dvd[[:alnum:]]*',
-			'dvd[[:alnum:]]*.*xbox',
+			'xbox.*dvd[a-z0-9]*',
+			'dvd[a-z0-9]*.*xbox',
 			'cd.*xbox',
-			'pscd[[:alnum:]]*',
-			'PS2(?:.?d[vw]d[[:alnum:]]*|.?cd|.?rip)?',
-			'ps3.?bd[[:alnum:]]*',
+			'pscd[a-z0-9]*',
+			'PS2(?:.?d[vw]d[a-z0-9]*|.?cd|.?rip)?',
+			'ps3.?bd[a-z0-9]*',
 			'(?:blue?ray).*ps3',
-			'xbox360.?dvd[[:alnum:]]*',
-			'Wii[iu]?(.?dvd[[:alnum:]]*)',
+			'xbox360.?dvd[a-z0-9]*',
+			'Wii[iu]?(.?dvd[a-z0-9]*)',
 		],
 		Crave: 'CRAV', // (P2P)
 		Crunchyroll: 'CR', // (P2P)
@@ -265,7 +302,7 @@ const patterns = {
 		CVCD: 'D?CVCD', // Compressed Video CD
 		SVCD: '[X\\d]?SVC[de](?:rip)?',
 		VC1: '(?:Blu.?ray.)?VC.?1',
-		WMV: 'WMV',
+		WMV: '(?:hd)?WMV',
 		MDVDR: 'MDVDR?',
 		DVDR: [ '(?:cn|mini)?DVD-?[R59]', '(?:complete.(?:pal|ntsc)(?:DVD[R59])?|(?:pal|ntsc).complete)' ],
 		MBluray: '(Complete.?)?MBLURAY',
@@ -390,8 +427,8 @@ const patterns = {
 		'NEC PC Engine': 'PCECD',
 		'Nokia N-Gage': '(?:nokia[._-])?n.?gage(?:[._-]qd)?',
 		Playstation: 'PS[X1]?(cd)?',
-		'Playstation 2': '(?:jap|\\d)?PS2(?:.?[ed][vw]dr?[[:alnum:]]*|.?cd[[:alnum:]]*|.?rip|.?hdd)?',
-		'Playstation 3': 'PS3(?:.?bd[[:alnum:]]*)?',
+		'Playstation 2': '(?:jap|\\d)?PS2(?:.?[ed][vw]dr?[a-z0-9]*|.?cd[a-z0-9]*|.?rip|.?hdd)?',
+		'Playstation 3': 'PS3(?:.?bd[a-z0-9]*)?',
 		'Playstation 4': 'PS4',
 		'Playstation 5': 'PS5',
 		'Playstation Portable': 'PSP',
@@ -586,7 +623,7 @@ const patterns = {
 		OST: 'OST', // Music - Original Soundtrack
 		// 'PACK': 'PACK',
 		'Incl. Patch': [
-			'(?:incl.)?(?:[a-z]+[._-])?patch(?:ed)?(?:[._-]only)',
+			'(?:incl.)?(?:[a-z]+[._-])?patch(?:ed)?(?:[._-]only)?',
 			'no[a-zA-Z]+[._-]patch(?:ed)?(?:[._-]only)',
 		], // software
 		Patchfix: 'patchfix', // SOftware
@@ -679,40 +716,45 @@ const patterns = {
 	SPORTS: [
 		// Football
 		'a-league', // Australia
-		'Allsvenskan.(U\\d+\\.)?\\d{4}', // Sweden
-		'Premier.?League', // England (also Darts)
-		'La.?Liga.(santander.)?\\d{2,4}', // Spain
+		'Allsvenskan\\.(U\\d+\\.)?\\d{4}', // Sweden
+		'(?:Fussball.Barclays.)?Premier.?League', // England (also darts)
+		`(?:Fussball.)?La.?Liga.(?:(?:Santander|EA.Sports|Hypermotion).)?(?:${regexSportsSeason}|\\d{2,4})`, // Spain
 		'Joan.Gamper.Trophy', // Spain (Barcelona)
 		'Copa.del.rey', // Spain Cup
 		'Supercopa', // Spain
-		'(?:fussball.\\d.|\\d.)?Bundesliga\\.\\d{4}', // Germany
-		'Fussball.Laenderspiel.d+', // German international friendly
+		`(?:Fussball.)?(?:\\d.|Frauen[._-])?Bundesliga\\.(?:${regexSportsSeason}|${regexDate})`, // Germany
+		'Fussball.Laenderspiel.\\d+', // German international friendly
 		'Fussball.dfl.supercup', // German international friendly
-		'dfb.pokal.\\d{4}', // Germany Cup
+		`(?:Fussball.)?DFB.Pokal.(?:${regexSportsSeason}|${regexDate}|\\d.Runde|(?:Achtel|Viertel|Halb)?finale)`, // Germany Cup
 		'Eredivisie', // Netherlands
 		'Ligue.?1', // France
 		'Coupe.De.France.\\d{2,4}', // France Cup
-		'Serie.?A', // Italy
+		'(?:Fussball.)?Serie.?A', // Italy
 		'Coppa.Italia', // Italy Cup
-		'Suppercoppa', // Italy
+		'Sup{1,2}ercoppa', // Italy
 		'FA.?Cup', // England
+		'FA.(?:Youth.Cup|Community.Shield|Premier.League).\\d{4}',
 		'(?:fussball.)?EPL', // England
-		'EFLd?.(?:d{1,4}|cup|championship)', // England
+		'EFL\\d?.(?:\\d{1,4}|cup|championship)', // England
 		'B?WSL', // England women
 		'Arnold.Clark.Cup', // England women
-		'SPFL', // Scottish
-		'Viaplay.Cup', // Scottish
-		'Scottish.cup', // Scottish Cup
+		'SPFL', // Scottland
+		'Viaplay.Cup', // Scottland
+		'Scottish.cup', // Scottland Cup
 		'Fodbold', // Denmark
 		'MLS.\\d{4}', // USA
 		'NWSL.\\d{4}', // USA women
+		'USL.(?:Championship|League.One).\\d{4}',
 		'CSL.\\d+', // China
-		'fifa.(?:world.cup|fotbolls|futsal|wm|U\\d+).\\d{4}', // International
-		'fifa.(?:world.cup.(?:U\\d+.)?)?womens.\\d{4}', // International women
+		'(?:Fussball.)?fifa.(?:fotbolls(?:.VM)?|futsal|(?:Frauen.)?wm|weltmeisterschaft|vm|mundial|U\\d+(?:.wm)?).\\d{4}', // International
+		'fifa.(?:world.cup.(?:U\\d+.)?)?womens.\\d{4}',
+		'fifa.(?:womens.|club.|futsal.)?(?:U-?\\d+.)?world.cup.\\d{4}',
+		'international.(?:champions.cup|friendly(?:.football)?).\\d{4}',
 		'(?:international.(?:friendly.)?)?football.(?:australia|womens|sydney|friendly|ligue1|serie.a|uefa|conference|league)', // International
 		'womens.international',
-		'(?:womens.)?UEFA.(champions|cl|cup|euro|europa|super.?cup|Bajnokok|european|pokal|futsal|el|under\\d+|u\\d+|womens|em|youth.league|\\d{4})', // European
-		'UCL.\\d+', // UEFA Champions League
+		'(?:(?:womens|Fussball).)?UEFA.(champions|cl|cup|euro|eurocopa|europa|nations.league|super.?cup|Bajnokok|european|pokal|futsal|el|under\\d+|u\\d+|womens|em|youth.league|\\d{4})', // European
+		'UCL.\\d+(?:-\\d{4})?',
+		`Champions.League.${regexSportsSeason}`,
 		'UEL.\\d{4}',
 		'Europa.league', // UEFA Europa league
 		'concacaf', // North and Middle America
@@ -724,12 +766,12 @@ const patterns = {
 		'match.of.the.day',
 		'pre.season.friendly', // Misc football
 		// Racing
-		'Formul[ae].?[1234E].\\d{4}',
+		'Formul[ae].?[1234E].\\d{4}(?:x\\d{2}|\\d{4})?',
 		'Formel.?[1234E].\\d{4}',
-		'(?:british.)?F\\d.\\d{4}.Grosser',
+		'(?:british.)?F\\d.\\d{4}.(?:Grosser|GP|Testfahrten)',
 		'Superleague.Formula',
 		'Nascar.(?:cup|truck|xfinity|monster|raceday|camping|america|sprint|nextel|busch|\\d{4})',
-		'(?:ntt.)?Indycar.(series|racing|\\d{4})',
+		'(?:ntt.)?Indycar\\.(series|racing|\\d{4})',
 		'DTM.(\\d{2,4}|spa|lauszitzring|gp\\d+|\\d+.lauf)', // Deutsche Tourenwagen Masters
 		'DTC.\\d{4}', // Danish Touringcar Championship
 		'[ew]rc[._-](?:\\d{4})',
@@ -754,14 +796,17 @@ const patterns = {
 		'tour.de.france.(?:femmes.)?\\d{4}.stage.?\\d+', // France
 		'UCI', // International
 		// Rugby
-		'(?:premiership.)?rugby.(?:cup.)?\\d{4}',
+		'(?:(?:premiership|super|six.nations).)?rugby.(?:cup.|womens.)?\\d{4}',
+		'rugby.(?:super.rugby|super.league|itm.cup|international).\\d{4}',
 		'(?:Super.|six.?nations.)?rugby.(world.cup|championship|pacific|aupiki|league.(?:test.match|anzak|challenge|nsw|four|toyota|trans|state|super|womens|international|world|\\d{4}))',
 		'International.rugby',
 		'IPL.\\d{4}', // India
 		'NRL.(\\d{4}|state)', // Australasian
 		// Basketball
-		'NBA.(?:\\d{4}.)?(?:East|eastern|West|western|Finals|playoffs|\\d{2}.\\d{2})',
-		'WNBA.\\d{4}', // USA women
+		'NBA.(?:\\d{4}.)?(?:East|eastern|West|western|Finals|playoffs|summer.league|all.star|\\d{2}.\\d{2})',
+		`NBA.(?:action|fastbreak|preseason).${regexDate}`,
+		'WNBA.(?:\\d{4}|finals|playoffs)', // USA women
+		`NBL.(?:finals.)?${regexSportsSeason}`,
 		'Eurocup', // Europe
 		'Euroleague',
 		'WNBL', // Australia women
@@ -772,8 +817,14 @@ const patterns = {
 		'ICC.Cricket',
 		// American Football
 		'NFL',
+		// Australian football
+		'AFLW?\\.\\d{4}',
+		// Matchups without a leading date. League names alone can also identify games.
+		'(?:NBA|NHL|WTA|NCAA|SHL|Hockeyallsvenskan|USL)\\.(?!S\\d+E\\d+\\.)[\\w.-]+\\.vs',
 		// Wrestle
 		'wwe',
+		'iMPACT.Wrestling',
+		`(?:TNA.iMPACT.(?:Wrestling.)?|CZW.)(?:\\d{6}|${regexDate})`,
 		'aew.(?:collision|dynamite|dark|rampage)',
 		'New.Japan.Pro.Wrestling',
 		'NJPW',
@@ -790,22 +841,26 @@ const patterns = {
 		'Invicta.fc',
 		'Enfusion(?:[.]ece|[.]live)?[.]\\d{2,4}',
 		// Icehockey
-		'NHL\\.(?:\\d{4}|stanley.cup|playoffs|all.stars?|pre.?season|awards)',
+		'NHL\\.(?:\\d{4}|stanley.cup|playoffs|all.stars?|pre.?season|awards|global.series)',
+		`(?:NHL|AHL|KHL)\\.${regexDate}`,
+		`(?:SHL|CHL|Hockeyallsvenskan|Tipsport.(?:Extraliga|ELH))\\.(?:\\d{8}|${regexSportsSeason})`,
+		'Ishockey.J?VM.\\d{4}',
 		'Elitserien', // Swedish icehockey
 		'IIHF', // International Icehoceky
+		// Handball
+		'EHF.(?:champions.league|european.league|euro|W?CL|cup)',
+		'IHF.(?:world.)?mens.handball',
 		// Baseball
 		'MLB.(?:\\d{4}|spring|(?:world|championship|division).series|pre.?season|playoffs|ws|alcs|wild.card)',
 		// Olympics
 		'(\\w+.)?(?:winter|summer).(paralympics|olympics)',
 		'\\w+.(paralympics|olympics)',
 		// Tennis
-		'wimbledon.(?:tennis.)?\\d{4}',
-		'us.open.\\d{4}',
-		'([aw]tp.|wta.)french.open(?:.tennis)?.\\d{4}',
-		'australian.open',
+		'(?:(?:tennis|[AW]TP|WTA).)?(?:wimbledon|us.open|french.open)(?:.tennis)?.\\d{4}',
+		'(?:(?:tennis|ATP|WTA).)?australian.open',
 		'WTA.\\d{4}',
 		// Pool
-		'[[:alnum:]]+.open.pool.championship.\\d{4}',
+		'[a-z0-9]+.open.pool.championship.\\d{4}',
 		'world.pool.masters',
 		'mosconi.cup',
 		// MISC
@@ -813,6 +868,7 @@ const patterns = {
 		'^pdc[.](?:.*darts|players.championship)', // Darts
 		// eSports
 		'LPL.PRO',
+		'eSport.eSuperliga.\\d{4}',
 		// World cup of whatever
 		'World.cup',
 	],
@@ -870,7 +926,7 @@ const patterns = {
 	flagsEbook: [ 'Magazine', 'Comic', 'ePUB' ],
 	flagsMusic: [ 'CPOP', 'OST' ],
 	flagsApps: [
-		'CRACKED', 'REGGED', 'KEYGEN', 'Incl. Patch', 'CRACKFIX', 'ISO', 'ARM', 'INTEL', 'x86', 'x64', 'Portable',
+		'CRACKED', 'REGGED', 'KEYGEN', 'Incl. Patch', 'CRACKFIX', 'ISO', 'ARM', 'INTEL', 'x86', 'x64', 'Portable', 'Patchfix',
 	],
 	flagsGames: [ 'DLC', 'TRAiNER' ],
 	flagsAnime: [ 'Anime', 'OVA', 'ONA', 'OAD' ],

@@ -19,6 +19,7 @@ test( 'Music #2', () =>
 	expect( parser.get( 'group' ) ).toBe( 'SONiTUS' )
 	expect( parser.get( 'format' ) ).toBe( 'WAV' )
 	expect( parser.get( 'type' ) ).toBe( 'Music' )
+	expect( parser.get( 'section' ) ).toBe( 'MP3' )
 })
 
 test( 'Music #3', () =>
@@ -45,6 +46,7 @@ test( 'Music #4 - Web single', () =>
 	expect( parser.get( 'source' ) ).toBe( 'Web Single' )
 	expect( parser.get( 'language' ) ).toEqual( { it: 'Italian' } )
 	expect( parser.get( 'type' ) ).toBe( 'Music' )
+	expect( parser.get( 'section' ) ).toBe( 'MP3-WEB' )
 })
 
 test( 'Music #5 - Title with brackets and all lowercase', () =>
@@ -295,6 +297,7 @@ test( 'Music #26 - Hyphenated artist and vinyl size', () =>
 	expect( parser.get( 'year' ) ).toBe( 1998 )
 	expect( parser.get( 'source' ) ).toBe( 'Maxi Single' )
 	expect( parser.get( 'type' ) ).toBe( 'Music' )
+	expect( parser.get( 'section' ) ).toBe( 'MP3-ViNYL' )
 })
 
 test( 'Music #27 - Hyphenated artist and subtitle', () =>
@@ -457,6 +460,7 @@ test( 'Music #47 - Audio specifications are not a date', () =>
 	expect( parser.get( 'titleExtra' ) ).toBe( 'Live At Knebworth 1990-24-44' )
 	expect( parser.get( 'date' ) ).toBeNull()
 	expect( parser.get( 'type' ) ).toBe( 'Music' )
+	expect( parser.get( 'section' ) ).toBe( 'FLAC-WEB' )
 })
 
 test( 'Music #48 - Date between show name and station', () =>
@@ -540,6 +544,7 @@ test( 'Music #55 - Promo vinyl single followed by format and year', () =>
 	expect( parser.get( 'source' ) ).toBe( 'VLS' )
 	expect( parser.get( 'flags' ) ).toEqual( [ 'Promo' ] )
 	expect( parser.get( 'format' ) ).toBe( 'FLAC' )
+	expect( parser.get( 'section' ) ).toBe( 'FLAC-ViNYL' )
 })
 
 test( 'Music #56 - Bit depth between single and web', () =>
@@ -674,4 +679,12 @@ test( 'Music #69 - XXX Radio in the show name', () =>
 	expect( parser.get( 'type' ) ).toBe( 'Music' )
 	expect( parser.get( 'titleExtra' ) ).toBe( 'XXX Radio' )
 	expect( parser.get( 'flags' ) ).toBeNull()
+})
+
+test( 'Ringtone flag takes precedence over the music type', () =>
+{
+	const parser = ReleaseParser( 'projekt.pandora.dTV.3gp.mp4_RTone-AJF', 'RiNGTONES' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Music' )
+	expect( parser.get( 'section' ) ).toBe( 'RiNGTONES' )
 })

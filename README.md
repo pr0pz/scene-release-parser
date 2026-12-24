@@ -32,18 +32,22 @@ I suppose you already know some JavaScript and [Node](https://nodejs.org/en/) is
 $ npm install release-parser
 ```
 
-Import the default function and pass a release name and an optional section.
+Import the default function and pass a release name and an optional section hint.
 
 ```js
 import ReleaseParser from 'release-parser'
 
-const release = ReleaseParser( 'Show.S01E01.German.1080p.WEB-GRP', 'tv' )
+const release = ReleaseParser( 'Deadwind.S01E01.German.1080p.WEB.x264.iNTERNAL-BiGiNT', 'tv' )
 
-release.data.title                      // 'Show'
+release.data.title                      // 'Deadwind'
 release.get( 'episode' )                // 1
+release.get( 'type' )                   // 'TV'
+release.get( 'section' )                // 'TV-WEB-HD-X264'
 release.has( 'season' )                 // true
 release.hasAttribute( 'web', 'source' ) // true
 ```
+
+The parser derives the PreDB section from the final attributes and the section hint. If no rule applies, it keeps the hint or returns `PRE` when no hint was supplied. An empty parser has a `null` section.
 
 ### __Parsing multiple releases__
 
@@ -73,7 +77,7 @@ You're also able to use the script via the command line.
 $ npm install -g release-parser
 ```
 
-› Just pass the release name as first argument after calling the script with 'release-parser'.\
+› Pass the release name as the first argument and an optional section hint as the second.\
 › If you get errors, try enclosing the release name in parenthesis: "Artist--Title-(Bla)-2000-Group". Some shells have issues with some characters (like brackets).
 
 __Example:__
@@ -100,7 +104,8 @@ $ release-parser 24.S02E02.9.00.Uhr.bis.10.00.Uhr.German.DL.TV.Dubbed.DVDRip.SVC
         version: null,
         language: { de: 'German', multi: 'Multilingual' },
         country: null,
-        type: 'TV'
+        type: 'TV',
+        section: 'TV'
     }
 ```
 

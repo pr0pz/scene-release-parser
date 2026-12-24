@@ -9,6 +9,7 @@ test( 'Bookware #1', () =>
 	expect( parser.get( 'group' ) ).toBe( 'KNiSO' )
 	expect( parser.get( 'source' ) ).toBe( 'PluralSight' )
 	expect( parser.get( 'type' ) ).toBe( 'Bookware' )
+	expect( parser.get( 'section' ) ).toBe( 'BOOKWARE-0DAY' )
 })
 
 test( 'Bookware #2 - With language', () =>
@@ -39,4 +40,5 @@ test( 'Bookware #4 - Provider prefix without a Bookware tag', () =>
 
 	expect( parser.get( 'source' ) ).toBe( 'Udemy' )
 	expect( parser.get( 'type' ) ).toBe( 'Bookware' )
+	expect( parser.get( 'section' ) ).toBe( 'BOOKWARE' )
 })

@@ -15,6 +15,7 @@ test( 'TV Sports #1', () =>
 	expect( parser.get( 'format' ) ).toBe( 'h264' )
 	expect( parser.get( 'resolution' ) ).toBe( '1080p' )
 	expect( parser.get( 'type' ) ).toBe( 'Sports' )
+	expect( parser.get( 'section' ) ).toBe( 'SPORTS' )
 })
 
 test( 'TV Sports #2', () =>
@@ -118,4 +119,75 @@ test( 'TV Sports - February 29 in a non-leap year', () =>
 
 	expect( parser.get( 'date' ) ).toBeNull()
 	expect( parser.get( 'year' ) ).toBe( 2009 )
+})
+
+test( 'La Liga sponsor and Spanish team ending in es', () =>
+{
+	const parser = ReleaseParser( 'La.Liga.EA.Sports.21.11.2026.Deportivo.Alaves.vs.Deportivo.La.Coruna.SPANISH.1080p.HDTV.h264-SOMBRA', 'X264-HD' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Sports' )
+	expect( parser.get( 'section' ) ).toBe( 'SPORTS' )
+	expect( parser.get( 'title' ) ).toBe( 'La Liga EA Sports' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Deportivo Alaves vs. Deportivo La Coruna' )
+	expect( parser.get( 'language' ) ).toEqual( { es: 'Spanish' } )
+})
+
+test( 'Bundesliga season with two full years', () =>
+{
+	const parser = ReleaseParser( 'Fussball.1.Bundesliga.2019-2020.4.Spieltag.RB.Leipzig.vs.FC.Bayern.Muenchen.GERMAN.720p.HDTV.x264-edgeTV' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Fussball 1 Bundesliga' )
+	expect( parser.get( 'titleExtra' ) ).toBe( '4 Spieltag RB Leipzig vs. FC Bayern Muenchen' )
+})
+
+test( 'NCAA matchup with a group that resembles a season', () =>
+{
+	const parser = ReleaseParser( 'NCAA.Basketball.2009.02.17.Michigan.St.vs.Purdue.PDTV.XviD-T0nK4', 'TV-XViD' )
+
+	expect( parser.get( 'title' ) ).toBe( 'NCAA Basketball' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Michigan St. vs. Purdue' )
+	expect( parser.get( 'flags' ) ).toBeNull()
+})
+
+test( 'NSW in a rugby fixture is a team', () =>
+{
+	const parser = ReleaseParser( 'Super.Rugby.Womens.2019.04.14.NSW.vs.QLD.HDTV.x264-WiNNiNG', 'SPORTS' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Sports' )
+	expect( parser.get( 'section' ) ).toBe( 'SPORTS' )
+	expect( parser.get( 'device' ) ).toBeNull()
+	expect( parser.get( 'titleExtra' ) ).toBe( 'NSW vs. QLD' )
+})
+
+test( 'Spanish round name before a match does not imply German audio', () =>
+{
+	const parser = ReleaseParser( 'FIFA.Mundial.2014.Octavos.De.Final.Costa.Rica.Vs.Grecia.SPANiSH.HDTV.X264-LPH', 'TV-X264' )
+
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Octavos De Final Costa Rica Vs. Grecia' )
+	expect( parser.get( 'flags' ) ).toBeNull()
+	expect( parser.get( 'language' ) ).toEqual( { es: 'Spanish' } )
+})
+
+test( 'HC belongs to the hockey clubs', () =>
+{
+	const parser = ReleaseParser( 'CHL.2009.HC.Slavia.Prague.VS.Linkoping.HC.SWEDISH.PDTV.XviD-NeverMindTheBollocks', 'TV-XViD' )
+
+	expect( parser.get( 'titleExtra' ) ).toBe( 'HC Slavia Prague VS. Linkoping HC' )
+	expect( parser.get( 'flags' ) ).toBeNull()
+})
+
+test( 'VR before vs belongs to the team name', () =>
+{
+	const parser = ReleaseParser( 'FIFA.Frauen.WM.2015.Achtelfinale.China.VR.vs.Kamerun.GERMAN.720p.HDTV.x264-SAPH1R', 'TV-HD-X264' )
+
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Achtelfinale China VR vs. Kamerun' )
+	expect( parser.get( 'flags' ) ).toBeNull()
+})
+
+test( 'Player name before the WEB source', () =>
+{
+	const parser = ReleaseParser( 'Tennis.Australian.Open.2026.Mens.Round.3.Stan.Wawrinka.Vs.Taylor.Fritz.1080p.WEB.h264-EPOWORKS', 'X264-HD' )
+
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Mens Round 3 Stan Wawrinka Vs. Taylor Fritz' )
+	expect( parser.get( 'source' ) ).toBe( 'WEB' )
 })

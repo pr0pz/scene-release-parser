@@ -13,6 +13,7 @@ test( 'Movies #1', () =>
 	expect( parser.get( 'format' ) ).toBe( 'VCD' )
 	expect( parser.get( 'language' ) ).toEqual( { de: 'German' } )
 	expect( parser.get( 'type' ) ).toBe( 'Movie' )
+	expect( parser.get( 'section' ) ).toBe( 'VCD' )
 })
 
 test( 'Movies #2', () =>
@@ -55,6 +56,7 @@ test( 'Movies #4', () =>
 	expect( parser.get( 'audio' ) ).toBe( 'AC3D' )
 	expect( parser.get( 'language' ) ).toEqual( { de: 'German', multi: 'Multilingual' } )
 	expect( parser.get( 'type' ) ).toBe( 'Movie' )
+	expect( parser.get( 'section' ) ).toBe( 'X264-HD' )
 })
 
 test( 'Movies #5 - Version in name: falsely parsing a version', () =>
@@ -102,6 +104,7 @@ test( 'Movies #7 - Lots of flags', () =>
 	expect( parser.get( 'audio' ) ).toBe( 'Dolby trueHD' )
 	expect( parser.get( 'language' ) ).toEqual( { de: 'German', multi: 'Multilingual' } )
 	expect( parser.get( 'type' ) ).toBe( 'Movie' )
+	expect( parser.get( 'section' ) ).toBe( 'X265-HD' )
 })
 
 test( 'Movies #8 - Multiple Audio', () =>
@@ -179,6 +182,7 @@ test( 'Movies #12 - Flags in title, dont parse episode', () =>
 	expect( parser.get( 'resolution' ) ).toBe( '1080p' )
 	expect( parser.get( 'language' ) ).toEqual( { de: 'German', multi: 'Multilingual' } )
 	expect( parser.get( 'type' ) ).toBe( 'Movie' )
+	expect( parser.get( 'section' ) ).toBe( 'BLURAY-AVC' )
 })
 
 test( 'Movies #13 - Special char in title', () =>
@@ -193,6 +197,7 @@ test( 'Movies #13 - Special char in title', () =>
 	expect( parser.get( 'resolution' ) ).toBe( 'NTSC' )
 	expect( parser.get( 'language' ) ).toEqual( { multi: 'Multilingual' } )
 	expect( parser.get( 'type' ) ).toBe( 'Movie' )
+	expect( parser.get( 'section' ) ).toBe( 'DVDR' )
 })
 
 test( 'Movies #14 - Don\'t falsely parse season', () =>
@@ -223,6 +228,7 @@ test( 'Movies #15 - Don\'t falsely parse movie as tv show + special group chars'
 	expect( parser.get( 'resolution' ) ).toBe( '1080p' )
 	expect( parser.get( 'audio' ) ).toEqual( [ 'Dolby Digital Plus', '5.1' ] )
 	expect( parser.get( 'type' ) ).toBe( 'Movie' )
+	expect( parser.get( 'section' ) ).toBe( 'MOViES-HD' )
 })
 
 test( 'Movies #16 - Hyphenated movie title mistaken for a music video (issue #13)', () =>
@@ -261,4 +267,37 @@ test( 'Movies #19 - Fee in the title is not an episode number', () =>
 	expect( parser.get( 'type' ) ).toBe( 'Movie' )
 	expect( parser.get( 'episode' ) ).toBeNull()
 	expect( parser.get( 'title' ) ).toBe( 'Finders Fee' )
+})
+
+test( 'Subpack without a video format or HD resolution', () =>
+{
+	const parser = ReleaseParser( '007.Die.Another.Day.DVDRip.SUBPACK-FIXRUS' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Movie' )
+	expect( parser.get( 'section' ) ).toBe( 'SUBPACK' )
+})
+
+test( 'Trailer flag takes precedence over SVCD', () =>
+{
+	const parser = ReleaseParser( 'Hollywood.Homicide.TRAiLER.SVCD-KEBAB' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Movie' )
+	expect( parser.get( 'section' ) ).toBe( 'TRAiLER' )
+})
+
+test( 'A movie year after F1 does not identify a race', () =>
+{
+	const parser = ReleaseParser( 'F1.2025.German.DL.2160p.UHD.BluRay.x265-VoV', 'X265-HD' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Movie' )
+	expect( parser.get( 'section' ) ).toBe( 'X265-HD' )
+})
+
+test( 'A bare Blu-ray source keeps its disc section', () =>
+{
+	const parser = ReleaseParser( 'Toast.2010.BDr-TRUEDEF', 'PRE' )
+
+	expect( parser.get( 'source' ) ).toBe( 'Bluray' )
+	expect( parser.get( 'format' ) ).toBeNull()
+	expect( parser.get( 'section' ) ).toBe( 'BLURAY' )
 })

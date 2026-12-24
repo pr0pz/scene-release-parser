@@ -82,6 +82,7 @@ test( 'Anime #6 - Mixed-case group identifies anime without a section', () =>
 
 	expect( parser.get( 'type' ) ).toBe( 'Anime' )
 	expect( parser.get( 'episode' ) ).toBe( 12 )
+	expect( parser.get( 'section' ) ).toBe( 'ANiME' )
 })
 
 test( 'Anime #7 - Underscore between episode numbers', () =>
@@ -107,4 +108,12 @@ test( 'Anime #9 - Repeated E in an episode range', () =>
 
 	expect( parser.get( 'episode' ) ).toBe( '01-04' )
 	expect( parser.get( 'titleExtra' ) ).toBeNull()
+})
+
+test( 'Anime section survives a TV episode match', () =>
+{
+	const parser = ReleaseParser( 'One.Piece.Eps05-06.SVCD.Subbed-UMP', 'ANiME' )
+
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'section' ) ).toBe( 'ANiME' )
 })

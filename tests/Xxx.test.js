@@ -13,6 +13,7 @@ test( 'XXX #1 - Website/Publisher + Date + Title', () =>
 	expect( parser.get( 'date' ) ).toEqual( new Date( 2017, 9, 12 ) )
 	expect( parser.get( 'flags' ) ).toEqual( [ 'Imageset', 'XXX' ] )
 	expect( parser.get( 'type' ) ).toBe( 'XXX' )
+	expect( parser.get( 'section' ) ).toBe( 'XXX-iMAGESET' )
 })
 
 test( 'XXX #2 - XXX with episode and special flags', () =>
@@ -43,6 +44,7 @@ test( 'XXX #3 - Falsely parsing Ost as musicvideo', () =>
 	expect( parser.get( 'format' ) ).toBe( 'MP4' )
 	expect( parser.get( 'resolution' ) ).toBe( '2160p' )
 	expect( parser.get( 'type' ) ).toBe( 'XXX' )
+	expect( parser.get( 'section' ) ).toBe( 'XXX-HD' )
 })
 
 test( 'XXX #4 - VR180 with 3630p resolution', () =>
@@ -76,4 +78,12 @@ test( 'XXX #7 - Video format with a year after the flag', () =>
 
 	expect( parser.get( 'type' ) ).toBe( 'XXX' )
 	expect( parser.get( 'format' ) ).toBe( 'x264' )
+})
+
+test( 'Complete DVD takes precedence over the generic section', () =>
+{
+	const parser = ReleaseParser( 'Black.DiSC3.XXX.COMPLETE.PAL.DVDR-LOVEXXX' )
+
+	expect( parser.get( 'type' ) ).toBe( 'XXX' )
+	expect( parser.get( 'section' ) ).toBe( 'XXX-COMPLETE' )
 })

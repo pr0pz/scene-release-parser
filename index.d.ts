@@ -114,6 +114,7 @@ type ReleaseData = {
 	language: releaseLanguage | null;
 	country: string | null;
 	type: releaseType | null;
+	section: string | null;
 };
 
 type Release = {

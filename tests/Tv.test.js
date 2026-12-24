@@ -28,6 +28,7 @@ test( 'TV #2 - Special season + episode pattern: S2.E07', () =>
 	expect( parser.get( 'format' ) ).toBe( 'SVCD' )
 	expect( parser.get( 'language' ) ).toEqual( { de: 'German' } )
 	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'section' ) ).toBe( 'TV' )
 })
 
 test( 'TV #3 - Lots of numbers in title', () =>
@@ -59,6 +60,7 @@ test( 'TV #4', () =>
 	expect( parser.get( 'format' ) ).toBe( 'h264' )
 	expect( parser.get( 'resolution' ) ).toBe( '1080p' )
 	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'section' ) ).toBe( 'TV-HD-X264' )
 })
 
 test( 'TV #5 - No episode title given', () =>
@@ -75,6 +77,7 @@ test( 'TV #5 - No episode title given', () =>
 	expect( parser.get( 'format' ) ).toBe( 'x264' )
 	expect( parser.get( 'resolution' ) ).toBe( '720p' )
 	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'section' ) ).toBe( 'DOCU' )
 })
 
 test( 'TV #6 - Old season + episode pattern: 2x14', () =>
@@ -106,6 +109,7 @@ test( 'TV #7 - Whole season without episode', () =>
 	expect( parser.get( 'language' ) ).toEqual( { fr: 'French' } )
 	expect( parser.get( 'country' ) ).toBe( 'US' )
 	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'section' ) ).toBe( 'TV-WEB-X264' )
 })
 
 test( 'TV #8 - Episode is 0 (needs dirfix but works)', () =>
@@ -190,6 +194,7 @@ test( 'TV - Episode title without a language or group', () =>
 	expect( parser.get( 'audio' ) ).toEqual( [ '10BIT', 'EAC3', '5.1' ] )
 	expect( parser.get( 'language' ) ).toBeNull()
 	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'section' ) ).toBe( 'TV-WEB-HD-X265' )
 })
 
 test( 'TV #12 - rls with comma', () =>
@@ -223,6 +228,7 @@ test( 'TV #13 - Complete Disc instead of episode', () =>
 	expect( parser.get( 'resolution' ) ).toBe( 'PAL' )
 	expect( parser.get( 'language' ) ).toEqual( { de: 'German', multi: 'Multilingual' } )
 	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'section' ) ).toBe( 'TV-DVDR' )
 })
 
 test( 'TV #14 - Episode pattern at beginning of release name', () =>
@@ -266,6 +272,7 @@ test( 'TV #16 - French season and flags', () =>
 	expect( parser.get( 'source' ) ).toBe( 'DVDRip' )
 	expect( parser.get( 'format' ) ).toBe( 'DiVX' )
 	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'section' ) ).toBe( 'TV-XViD' )
 })
 
 test( 'TV #17 - Multiple episodes: E01-E02', () =>
@@ -347,4 +354,28 @@ test( 'TV #22 - Dated HDTV show without a season or episode', () =>
 	expect( parser.get( 'type' ) ).toBe( 'TV' )
 	expect( parser.get( 'title' ) ).toBe( 'Jimmy Kimmel' )
 	expect( parser.get( 'titleExtra' ) ).toBe( 'Russell Crowe' )
+})
+
+test( 'Complete Blu-ray disc gets a TV disc section', () =>
+{
+	const parser = ReleaseParser( 'Torchwood.S02.D03.COMPLETE.BLURAY-MSD' )
+
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'section' ) ).toBe( 'TV-BLURAY' )
+})
+
+test( 'WEB HD without a supported section codec falls back to TV-HD', () =>
+{
+	const parser = ReleaseParser( 'The.Kardashians.S08E04.POLISH.2160p.WEB.VP9-FLAME' )
+
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'section' ) ).toBe( 'TV-HD' )
+})
+
+test( 'An NHL episode containing vs remains TV', () =>
+{
+	const parser = ReleaseParser( 'NHL.S01E03.vs.iNTERNAL.XViD-RAS', 'TV-XViD' )
+
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'section' ) ).toBe( 'TV-XViD' )
 })

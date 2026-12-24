@@ -16,11 +16,13 @@ test( 'Parser can start empty and process multiple releases independently', () =
 {
 	const parser = ReleaseParser()
 	expect( parser.get( 'release' ) ).toBeNull()
+	expect( parser.get( 'section' ) ).toBeNull()
 	expect( parser.isType( 'music' ) ).toBe( false )
 	expect( parser.toString() ).toBe( '' )
 
 	const first = parser.parse( 'Deadwind.S01E01.German.1080p.WEB.x264.iNTERNAL-BiGiNT' )
 	expect( first ).toBe( parser )
+	expect( parser.get( 'section' ) ).toBe( 'TV-WEB-HD-X264' )
 	expect( parser.get( 'resolution' ) ).toBe( '1080p' )
 	expect( parser.has( 'episode' ) ).toBe( true )
 	expect( parser.hasAttribute( 'web', 'source' ) ).toBe( true )
@@ -33,6 +35,7 @@ test( 'Parser can start empty and process multiple releases independently', () =
 
 	parser.parse( 'Casino.Inc-iND', 'MP3' )
 	expect( parser.get( 'type' ) ).toBe( 'Music' )
+	expect( parser.get( 'section' ) ).toBe( 'MP3' )
 	expect( parser.has( 'episode' ) ).toBe( false )
 	expect( parser.get( 'language' ) ).toBeNull()
 	expect( parser.get( 'source' ) ).toBeNull()
@@ -41,6 +44,7 @@ test( 'Parser can start empty and process multiple releases independently', () =
 	expect( parser.parse() ).toBe( parser )
 	expect( parser.get( 'release' ) ).toBe( 'Casino.Inc-iND' )
 	expect( parser.parse( 'Casino.Inc-iND' ).get( 'type' ) ).toBe( 'Movie' )
+	expect( parser.get( 'section' ) ).toBe( 'PRE' )
 })
 
 test( 'CLI reports the package version and accepts a section', () =>
@@ -48,5 +52,7 @@ test( 'CLI reports the package version and accepts a section', () =>
 	const { version } = JSON.parse( readFileSync( new URL( '../package.json', import.meta.url ), 'utf8' ) )
 	const run = ( ...args ) => execFileSync( process.execPath, [ 'cli.js', ...args ], { encoding: 'utf8' } )
 	expect( run( '--version' ).trim() ).toBe( `v${version}` )
-	expect( run( 'Casino.Inc-iND', 'MP3' ) ).toMatch( /type: 'Music'/ )
+	const output = run( 'Casino.Inc-iND', 'MP3' )
+	expect( output ).toMatch( /type: 'Music'/ )
+	expect( output ).toMatch( /section: 'MP3'/ )
 })
