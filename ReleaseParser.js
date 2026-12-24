@@ -723,7 +723,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 			type = 'Font';
 		}
 		// Abook flag
-		else if ( isType( 'abook' ) )
+		else if ( isType( 'abook' ) || ( get( 'source' ) === 'Tape' && /audiobook/i.test( get( 'group' ) ) ) )
 		{
 			type = 'ABook';
 		}

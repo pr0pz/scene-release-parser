@@ -249,7 +249,6 @@ const patterns = {
 		Stan: 'Stan(?:HD)?', // (P2P)
 		Stream: 'stream',
 		Starz: 'STA?R?Z', // (P2P)
-		Tape: 'tape', // Music tape
 		TBS: 'TBS', // Turner Broadcasting System
 		Telecine: [ 'tc', 'telecine' ],
 		Telesync: [ '(?:hd[._-])?ts(?:[._-]?src)?', 'telesync', 'pdvd' ], // ‘CAM’ video release with ‘Line’ audio synced to it.
@@ -274,6 +273,8 @@ const patterns = {
 		SDTV: '(?:sd)?tv(?:[._-]?rip)?',
 		RiP: 'rip', // If no other rip matches
 		BBC: 'BBC', // British Broadcasting Company (P2P)
+		// Prefer explicit sources like WEB when Tape is part of the title.
+		Tape: '(?<=[(-])tape(?=[)-])',
 		// Parse EP source last, it's part of the name if other source given
 		EP: [ 'EP', '7.?inch' ],
 	},

@@ -97,3 +97,13 @@ test( 'Abook #7 - Season and episode with episode title', () =>
 	expect( parser.get( 'source' ) ).toBe( 'WEB' )
 	expect( parser.get( 'type' ) ).toBe( 'ABook' )
 })
+
+test( 'Audiobook group takes precedence over a tape source', () =>
+{
+	const parser = ReleaseParser( 'J.R.R._Tolkien-Reads_Excerpts-Tape-1952-FKKAuDiOBooK', 'ABOOK' )
+
+	expect( parser.get( 'source' ) ).toBe( 'Tape' )
+	expect( parser.get( 'type' ) ).toBe( 'ABook' )
+	expect( parser.get( 'section' ) ).toBe( 'ABOOK' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Reads Excerpts' )
+})

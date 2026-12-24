@@ -688,3 +688,14 @@ test( 'Ringtone flag takes precedence over the music type', () =>
 	expect( parser.get( 'type' ) ).toBe( 'Music' )
 	expect( parser.get( 'section' ) ).toBe( 'RiNGTONES' )
 })
+
+test( 'Tape source after a title that ends in Tape', () =>
+{
+	const parser = ReleaseParser( 'Z_Dog_And_A.K._-_Solo_Tape-TAPE-1994-GENERiC', 'PRE' )
+
+	expect( parser.get( 'source' ) ).toBe( 'Tape' )
+	expect( parser.get( 'type' ) ).toBe( 'Music' )
+	expect( parser.get( 'section' ) ).toBe( 'MP3' )
+	expect( parser.get( 'title' ) ).toBe( 'Z Dog And A K' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Solo Tape' )
+})
