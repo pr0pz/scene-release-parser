@@ -2,7 +2,7 @@
  * ReleasePatterns - All needed patterns for properly parsing releases.
  *
  * @author Wellington Estevo
- * @version 1.9.3
+ * @version 1.10.0
  */
 
 // Reusable vars

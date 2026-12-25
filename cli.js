@@ -8,7 +8,7 @@ const pckg = createRequire( import.meta.url )( './package.json' );
  * CLI interface for ReleaseParser
  *
  * @author Wellington Estevo
- * @version 1.9.1
+ * @version 1.10.0
  */
 
 const [ releaseName, section ] = process.argv.slice( 2 );

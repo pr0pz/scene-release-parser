@@ -43,7 +43,7 @@ const emptyData = {
  * ReleaseParser - A library for parsing scene release names.
  *
  * @author Wellington Estevo
- * @version 1.9.3
+ * @version 1.10.0
  *
  * @module ReleaseParser
  * @param {string} [releaseName] - Original release name.

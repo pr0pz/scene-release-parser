@@ -3,7 +3,7 @@
  * Thanks to OFfriend for the initial pull request.
  * 
  * @author Wellington Estevo
- * @version 1.8.1
+ * @version 1.10.0
  */
 
 // Flags
