@@ -2,6 +2,12 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.10.1 - 2026-12-25
+
+### Changed
+
+- **1.3× faster batch parsing** vs. v1.10.0 (2,524 → 3,290 releases/sec in a local Node.js benchmark).
+
 ## 1.10.0 - 2026-12-25
 
 ### Added

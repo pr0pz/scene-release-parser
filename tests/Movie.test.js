@@ -301,3 +301,12 @@ test( 'A bare Blu-ray source keeps its disc section', () =>
 	expect( parser.get( 'format' ) ).toBeNull()
 	expect( parser.get( 'section' ) ).toBe( 'BLURAY' )
 })
+
+test( 'Norwegian is detected once PDTV identifies the HR flag', () =>
+{
+	const parser = ReleaseParser( 'Trondheimsreisen.2019.NORWEGiAN.HR.PDTV.x264-SKRiTT', 'TV-X264' )
+
+	expect( parser.get( 'source' ) ).toBe( 'PDTV' )
+	expect( parser.get( 'flags' ) ).toEqual( [ 'HR' ] )
+	expect( parser.get( 'language' ) ).toEqual( { no: 'Norwegian' } )
+})

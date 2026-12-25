@@ -10,10 +10,11 @@ const languageTags = Object.entries( patterns.LANGUAGES ).map( ( [ code, names ]
 	const pattern = `(?:${aliases.join( '|' )})`;
 	return { code, name: aliases[0], pattern, tag: new RegExp( `[._(-]${pattern}[._)-]`, 'i' ) };
 } );
+const languageTag = new RegExp( `[._(-](?:${languageTags.map( tag => tag.pattern ).join( '|' )})[._)-]`, 'i' );
 
 // Keep iTunes (iT) distinct from Italian (IT).
 const caseSensitive = [ 'PAL', 'OST', 'DAT Tape', 'iT' ];
-const contextualFlags = [ 'Promo', 'Final', 'New', 'V2', 'V3', 'Cover', 'Docu', 'HR', 'Vertical', 'TRAiNER' ];
+const flagsWithLiteralName = [ 'Cover', 'Final', 'HR', 'New', 'Promo', 'TRAiNER', 'V2', 'V3', 'Vertical' ];
 
 const emptyData = {
 	release: null, // Original rls name
@@ -43,7 +44,7 @@ const emptyData = {
  * ReleaseParser - A library for parsing scene release names.
  *
  * @author Wellington Estevo
- * @version 1.10.0
+ * @version 1.10.1
  *
  * @module ReleaseParser
  * @param {string} [releaseName] - Original release name.
@@ -52,6 +53,8 @@ const emptyData = {
 
 const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', section = '' ) =>
 {
+	let recheckFlags = false;
+
 	/**
 	 * Object toString() override: allows the object to decide how it will react when it is treated like a string.
 	 *
@@ -175,6 +178,8 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		// In match titles, phrases like "Octavos.De.Final" precede the language tags.
 		const versus = releaseName.search( /\.vs\./i );
 		const nameToScan = versus !== -1 && isType( 'sports' ) ? releaseName.slice( versus ) : releaseName;
+		if ( !languageTag.test( nameToScan ) ) return;
+
 		const languages = {};
 		let regexPattern;
 
@@ -419,15 +424,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 			source = parseAttribute( patterns.SOURCE, 'source' );
 		}
 
-		if ( !source ) return;
-
-		// Stan can be a player's first name before the actual source.
-		if ( Array.isArray( source ) && source[0] === 'Stan' && /\.vs\./i.test( releaseName ) && isType( 'sports' ) )
-			source.shift();
-
-		// Only one source allowed, so get first parsed occurence (should be the right one)
-		source = Array.isArray( source ) ? source[0] : source;
-		set( 'source', source );
+		if ( source ) set( 'source', source );
 	};
 
 	/**
@@ -439,12 +436,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 	{
 		if ( isType( 'bookware' ) ) return;
 
-		let format = parseAttribute( patterns.FORMAT, 'format' );
-		if ( !format ) return;
-
-		// Only one source allowed, so get first parsed occurence (should be the right one)
-		format = Array.isArray( format ) ? format[0] : format;
-		set( 'format', format );
+		set( 'format', parseAttribute( patterns.FORMAT, 'format' ) );
 	};
 
 	/**
@@ -456,12 +448,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 	{
 		if ( isType( 'bookware' ) || isType( 'ebook' ) || isType( 'abook' ) ) return;
 
-		let resolution = parseAttribute( patterns.RESOLUTION );
-		if ( !resolution ) return;
-
-		// Only one resolution allowed, so get first parsed occurence (should be the right one)
-		resolution = Array.isArray( resolution ) ? resolution[0] : resolution;
-		set( 'resolution', resolution );
+		set( 'resolution', parseAttribute( patterns.RESOLUTION, 'resolution' ) );
 	};
 
 	/**
@@ -1525,6 +1512,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		}
 
 		const lowerName = releaseNameCleaned.toLowerCase();
+		const hasParenthesis = releaseNameCleaned.includes( '(' );
 		for ( const attrKey in attribute )
 		{
 			for ( let pattern of asArray( attribute[attrKey] ) )
@@ -1534,7 +1522,13 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 
 				const flags = caseSensitive.includes( attrKey ) || caseSensitive.includes( pattern ) ? '' : 'i';
 
-				if ( type === 'flags' && contextualFlags.includes( attrKey ) )
+				// V1 historically leaves its placeholders unresolved.
+				if ( type === 'flags' && attrKey !== 'V1' && pattern.includes( '%' ) )
+				{
+					// Only skip patterns known to require the literal flag name.
+					if ( flagsWithLiteralName.includes( attrKey ) && !lowerName.includes( attrKey.toLowerCase() ) ) continue;
+
+					recheckFlags = true;
 					pattern = cleanupPattern( releaseNameCleaned, pattern, [
 						'flags',
 						'format',
@@ -1542,6 +1536,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 						'language',
 						'resolution',
 					] );
+				}
 
 				const suffix = '(?:-[\\w.]+){1,2}$';
 				let matches;
@@ -1553,17 +1548,23 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 				{
 					// Match equal separators on both sides or the group suffix.
 					matches = new RegExp( `([._-])${pattern}(?:\\1|${suffix})`, flags ).test( releaseNameCleaned );
-					if ( !matches && releaseNameCleaned.includes( '(' ) )
+					if ( !matches && hasParenthesis )
 						matches = new RegExp( `\\(${pattern}\\)`, flags ).test( releaseNameCleaned );
 					if ( !matches && type === 'format' )
 						matches = new RegExp( `[._]${pattern}$`, flags ).test( releaseNameCleaned );
 				}
 
-				if ( matches )
+				if ( !matches ) continue;
+				if ( type === 'format' || type === 'resolution' ) return attrKey;
+				if ( type === 'source' )
 				{
-					attributeKeys.push( attrKey );
-					break;
+					// Stan can be a player's first name. Keep it only if no later source matches.
+					if ( attrKey !== 'Stan' || !/\.vs\./i.test( releaseName ) || !isType( 'sports' ) )
+						return attrKey;
 				}
+
+				attributeKeys.push( attrKey );
+				break;
 			}
 		}
 
@@ -1988,6 +1989,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		if ( !name ) return parser;
 
 		releaseName = name;
+		recheckFlags = false;
 		parser.data = { ...emptyData, release: name };
 
 		// Order matters. Later passes use metadata found by earlier ones.
@@ -2006,8 +2008,14 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		parseAudio(); // For Video rls: Audio format
 		parseLanguage(); // Object with language code as key and name as value (in english)
 
-		parseFlags(); // Flags (2nd time)
-		parseLanguage(); // Language (2nd time)
+		// Only flags with metadata placeholders can change on the second pass.
+		if ( recheckFlags )
+		{
+			const before = get( 'flags' ) ?? [];
+			parseFlags();
+			const after = get( 'flags' ) ?? [];
+			if ( before.length !== after.length || after.some( ( flag, i ) => flag !== before[i] ) ) parseLanguage();
+		}
 
 		parseType( section );
 		if ( get( 'type' ) === 'Music' )
