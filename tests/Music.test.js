@@ -699,3 +699,10 @@ test( 'Tape source after a title that ends in Tape', () =>
 	expect( parser.get( 'title' ) ).toBe( 'Z Dog And A K' )
 	expect( parser.get( 'titleExtra' ) ).toBe( 'Solo Tape' )
 })
+
+test( 'An abbreviation inside a word leaves the word intact', () =>
+{
+	const parser = ReleaseParser( 'VA_-_Voll_Bingo_Vol._4-2001-MOD', 'PRE' )
+
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Voll Bingo Vol. 4' )
+})

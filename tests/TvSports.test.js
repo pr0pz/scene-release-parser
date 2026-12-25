@@ -191,3 +191,10 @@ test( 'Player name before the WEB source', () =>
 	expect( parser.get( 'titleExtra' ) ).toBe( 'Mens Round 3 Stan Wawrinka Vs. Taylor Fritz' )
 	expect( parser.get( 'source' ) ).toBe( 'WEB' )
 })
+
+test( 'Repeated abbreviations each get one period', () =>
+{
+	const parser = ReleaseParser( 'NCAA.Football.2009.11.07.Ohio.St.Vs.Penn.St.READNFO.720p.HDTV.x264-ESPN', 'TV-HD-X264' )
+
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Ohio St. Vs. Penn St.' )
+})

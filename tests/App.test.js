@@ -135,3 +135,10 @@ test( 'Cover flag takes precedence over the app type', () =>
 	expect( parser.get( 'type' ) ).toBe( 'App' )
 	expect( parser.get( 'section' ) ).toBe( 'COVERS' )
 })
+
+test( 'Uppercase titles capitalize both parts of a hyphenated word', () =>
+{
+	const parser = ReleaseParser( 'AVANTI.CORP.STAR-HSPICE.v97.4.FINAL.CRACKED-RiSE', 'APPS' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Avanti Corp Star-Hspice' )
+})

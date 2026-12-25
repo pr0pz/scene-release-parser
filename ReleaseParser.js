@@ -911,10 +911,14 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		const type = get( 'type' );
 		const group = get( 'group' );
 		const format = patterns.SECTION_FORMATS[get( 'format' )] ?? '';
-		const source = patterns.SECTION_SOURCES[get( 'source' )] ?? '';
 		const device = patterns.SECTION_DEVICES[get( 'device' )] ?? '';
 		const hd = patterns.SECTION_HD.includes( get( 'resolution' ) ) ? '-HD' : '';
 		const zeroDay = /0day/i.test( hint );
+		let source = get( 'source' );
+		if ( patterns.SOURCES_WEB.includes( source ) ) source = 'WEB';
+		else if ( patterns.SOURCES_VINYL.includes( source ) ) source = 'ViNYL';
+		else if ( [ 'MDVDR', 'Bluray', 'MBluray' ].includes( source ) ) source = source.toUpperCase();
+		else source = '';
 
 		// These flags take precedence over the release type.
 		if ( !hd && !format && hasAttribute( 'Subpack', 'flags' ) ) return 'SUBPACK';
