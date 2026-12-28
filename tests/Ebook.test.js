@@ -169,3 +169,18 @@ test( 'An explicit ebook tag takes precedence over a bookware provider', () =>
 	expect( parser.get( 'type' ) ).toBe( 'eBook' )
 	expect( parser.get( 'section' ) ).toBe( 'EBOOK' )
 })
+
+test( 'A long group with exactly four parts is preserved', () =>
+{
+	const parser = ReleaseParser( 'Tageszeitung.TAZ.06.Maerz.2010.German.Retail.Ebook-Elements_only_for_PVT', 'EBOOK' )
+
+	expect( parser.get( 'group' ) ).toBe( 'Elements_only_for_PVT' )
+})
+
+test( 'Adjacent separators do not add an empty group part', () =>
+{
+	// Synthetic variant. No matching four-part eBook group with a double underscore in PreDB.
+	const parser = ReleaseParser( 'Tageszeitung.TAZ.06.Maerz.2010.German.Retail.Ebook-Elements__only_for_PVT', 'EBOOK' )
+
+	expect( parser.get( 'group' ) ).toBe( 'Elements__only_for_PVT' )
+})

@@ -127,7 +127,16 @@ type Release = {
 	has( name: keyof ReleaseData ): boolean;
 	hasAttribute( values: string | number | (string | number)[], attributeName: keyof ReleaseData ): boolean;
 	isType( type: 'sports' | 'bookware' | 'music' | 'ebook' | 'abook' ): boolean;
+	hasValidGroup(): boolean;
+	isValidGroup: typeof isValidGroup;
 	toString(): string;
 };
 
-export default function ReleaseParser( source?: string, section?: string ): Release;
+export function isValidGroup( group: string | null ): boolean;
+
+declare const ReleaseParser: {
+	( source?: string, section?: string ): Release;
+	isValidGroup: typeof isValidGroup;
+};
+
+export default ReleaseParser;

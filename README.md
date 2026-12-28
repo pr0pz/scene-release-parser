@@ -68,6 +68,28 @@ movie.resolution  // '4096p'
 - `isType(name)` checks the parser's detection rules for `sports`, `bookware`, `music`, `ebook` or `abook`. Use `get('type')` for the final classification.
 - `toString()` formats the current result for display.
 
+### __Validating a group name__
+
+Use `hasValidGroup()` to check the most recently parsed release. It returns `false` on an empty parser or when the group is `NOGRP`.
+
+Use `isValidGroup(name)` to check a group name without parsing a release. Pass the name alone, without the leading hyphen. Both checks use the same rules and require no database lookup.
+
+```js
+import ReleaseParser, { isValidGroup } from 'release-parser'
+
+const parser = ReleaseParser( 'Casino.Inc-iND', 'MP3' )
+parser.hasValidGroup() // true (iND)
+
+isValidGroup( 'PiRaTeS[TGx]' ) // true
+isValidGroup( 'RELiABLE]' )    // false
+```
+
+The same validator is available as `ReleaseParser.isValidGroup(name)` and `parser.isValidGroup(name)`. Checking a name leaves the parsed data unchanged.
+
+Names can contain letters, digits, internal dots and underscores, and one non-empty pair of square brackets. At least one letter or digit is required. From 20 characters onward, a name can have at most four parts separated by runs of dots or underscores.
+
+Parentheses are allowed only in `(eMission)`, `(eMission)_VINYL`, `(c)rime`, `(32)`, `(64)`, `(NmE)` and `WATCHi(N)T`. The parser matches these full names case-insensitively and preserves their original spelling.
+
 ### __CLI__
 
 You're also able to use the script via the command line.

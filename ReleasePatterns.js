@@ -35,8 +35,9 @@ const patterns = {
 	// Get right year
 	REGEX_YEAR_SIMPLE: regexYear,
 	REGEX_YEAR: `/(?=[(._-]${regexYear}[)._-])/gi`,
-	// Extract group
-	REGEX_GROUP: '/-([\\w.\\[\\]]+)$/i',
+	// Extract the candidate. Only the listed names may contain parentheses.
+	REGEX_GROUP: '/-([\\w.()\\[\\]]+)$/i',
+	GROUPS_WITH_PARENTHESES: [ '(emission)', '(emission)_vinyl', '(c)rime', '(32)', '(64)', '(nme)', 'watchi(n)t' ],
 	// Extract OS
 	// REGEX_OS : ''
 	// Episode pattern matches: S01E01 / 1x01 / E(PS)1 / OVA1 / F123 / Folge_123 / Episode 1 / Issue 1 etc.

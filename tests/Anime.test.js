@@ -117,3 +117,11 @@ test( 'Anime section survives a TV episode match', () =>
 	expect( parser.get( 'type' ) ).toBe( 'TV' )
 	expect( parser.get( 'section' ) ).toBe( 'ANiME' )
 })
+
+test( 'A group starting with a dot cannot identify anime', () =>
+{
+	const parser = ReleaseParser( 'Samurai.7.Ep09-.Anime_People', 'PRE' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+})

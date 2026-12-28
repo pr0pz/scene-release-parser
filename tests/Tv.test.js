@@ -376,6 +376,7 @@ test( 'A dot in the group name does not match a letter in the title', () =>
 	const parser = ReleaseParser( 'Show.S01E01.German.Ordinary.1080p-O.dinary', 'tv' )
 
 	expect( parser.get( 'language' ) ).toBeNull()
+	expect( parser.get( 'group' ) ).toBe( 'O.dinary' )
 	expect( parser.get( 'titleExtra' ) ).toBe( 'German Ordinary' )
 })
 
@@ -434,4 +435,29 @@ test( 'An NHL episode containing vs remains TV', () =>
 
 	expect( parser.get( 'type' ) ).toBe( 'TV' )
 	expect( parser.get( 'section' ) ).toBe( 'TV-XViD' )
+})
+
+test( 'A hyphenated series title and episode metadata do not form a group', () =>
+{
+	const parser = ReleaseParser( 'The.Baby-Sitters.Club.2020.S01E02.DUTCH.1080p.WEB', 'TV-HD' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+	expect( parser.get( 'title' ) ).toBe( 'The Baby-Sitters Club' )
+	expect( parser.get( 'season' ) ).toBe( 1 )
+	expect( parser.get( 'episode' ) ).toBe( 2 )
+	expect( parser.get( 'language' ) ).toEqual( { nl: 'Dutch' } )
+})
+
+test( 'A single zero is a numeric group name', () =>
+{
+	const parser = ReleaseParser( 'Supernanny.S04E02.PDTV.XviD-0', 'TV-XViD' )
+
+	expect( parser.get( 'group' ) ).toBe( '0' )
+})
+
+test( 'A long alphanumeric group is preserved in full', () =>
+{
+	const parser = ReleaseParser( 'The.Curse.2023.S01E09.2160p.WEB.H265-TheNurseHasACurseThatSheCanOnlyConverseInReverseItsTheWorst', 'TV-WEB-HD-X265' )
+
+	expect( parser.get( 'group' ) ).toBe( 'TheNurseHasACurseThatSheCanOnlyConverseInReverseItsTheWorst' )
 })

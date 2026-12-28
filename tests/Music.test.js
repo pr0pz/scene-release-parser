@@ -744,3 +744,119 @@ test( 'An abbreviation inside a word leaves the word intact', () =>
 
 	expect( parser.get( 'titleExtra' ) ).toBe( 'Voll Bingo Vol. 4' )
 })
+
+test( 'A vinyl track after the artist is not a group', () =>
+{
+	const parser = ReleaseParser( '(diver_and_ace)-mental_thing__sakin_and_friends_mix_vinyl_bf' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'mental thing sakin and friends mix' )
+	expect( parser.get( 'source' ) ).toBe( 'Vinyl' )
+	expect( parser.get( 'type' ) ).toBe( 'Music' )
+	expect( parser.get( 'section' ) ).toBe( 'MP3-ViNYL' )
+})
+
+test( 'A groupless vinyl mix keeps the promo flag out of the track title', () =>
+{
+	const parser = ReleaseParser( '(s_attack)-in_my_house__gordon_bleu_mix_promo_vinyl_bf', 'MP3-ViNYL' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'in my house gordon bleu mix' )
+	expect( parser.get( 'flags' ) ).toEqual( [ 'Promo' ] )
+})
+
+test( 'A rejected vinyl suffix replaces the previous release group', () =>
+{
+	const parser = ReleaseParser( 'Casino.Inc-iND', 'MP3' )
+	expect( parser.get( 'group' ) ).toBe( 'iND' )
+	expect( parser.hasValidGroup() ).toBe( true )
+
+	parser.parse( '(paganini_traxx)-release_yourself__universal_mix_vinyl_bf', 'MP3-ViNYL' )
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+	expect( parser.hasValidGroup() ).toBe( false )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'release yourself universal mix' )
+})
+
+test( 'A five-part group candidate is rejected at exactly 20 characters', () =>
+{
+	const parser = ReleaseParser( 'VA-DJ_D-2_Birds_with_1_Stone', 'MP3' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+})
+
+test( 'A dotted track title after the artist keeps the final MP3 format', () =>
+{
+	const parser = ReleaseParser( 'Vollbluthustler.-.LMADP.Leben.Mal.Auf.Drogen.Plan.VBR.MP3', 'MP3' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+	expect( parser.get( 'title' ) ).toBe( 'Vollbluthustler' )
+	expect( parser.get( 'format' ) ).toBe( 'MP3' )
+})
+
+test( 'A leading underscore invalidates the whole group', () =>
+{
+	const parser = ReleaseParser( 'David_Bowie_-_Low_(1977)_-_MTM', 'MP3' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+})
+
+test( 'A trailing underscore invalidates the whole group', () =>
+{
+	const parser = ReleaseParser( 'DJ_Stefan_Egger_-_Afro_Raduno-(9006022010325)-WEB-2020-ZzZz_', 'MP3-WEB' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+})
+
+test( 'Underscores at both ends do not make a valid group', () =>
+{
+	const parser = ReleaseParser( 'Eric_Mouquet_(Deep_Forest)_-_Chillout_Sundays_', 'PRE' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+})
+
+test( 'Square brackets can enclose the entire group', () =>
+{
+	const parser = ReleaseParser( 'Snoop.Dogg-Dogg.Music-(Bootleg)-2010-[NoFS]', 'PRE' )
+
+	expect( parser.get( 'group' ) ).toBe( '[NoFS]' )
+})
+
+test( 'A parenthesized suffix is not a group', () =>
+{
+	const parser = ReleaseParser( 'saber.tiger-eternal.loop-2001-(py)', 'MP3' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+})
+
+test( 'The (eMission) group separates the track title from the artist', () =>
+{
+	const parser = ReleaseParser( 'Adam_Beyer_-_Protechtion-(eMission)', 'MP3' )
+
+	expect( parser.get( 'group' ) ).toBe( '(eMission)' )
+	expect( parser.get( 'title' ) ).toBe( 'Adam Beyer' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Protechtion' )
+})
+
+test( 'The VINYL suffix is part of the full (eMission)_VINYL group', () =>
+{
+	const parser = ReleaseParser( 'Planet_B.E.N_-_TNT__ep_1999-(eMission)_VINYL', 'MP3' )
+
+	expect( parser.get( 'group' ) ).toBe( '(eMission)_VINYL' )
+	expect( parser.get( 'source' ) ).toBe( 'EP' )
+})
+
+test( 'A track ending in (eMission) needs a separate group delimiter', () =>
+{
+	const parser = ReleaseParser( 'Keoki_-_Altered_Ego-Trip_(eMission)', 'MP3' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+	expect( parser.hasValidGroup() ).toBe( false )
+})
+
+test( 'The (NmE) group follows a CD Maxi source', () =>
+{
+	const parser = ReleaseParser( 'Whigfield_-_Be_My_Baby-CD_Maxi-(NmE)', 'MP3' )
+
+	expect( parser.get( 'group' ) ).toBe( '(NmE)' )
+	expect( parser.get( 'source' ) ).toBe( 'Maxi CD' )
+})

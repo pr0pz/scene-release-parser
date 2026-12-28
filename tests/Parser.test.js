@@ -1,7 +1,7 @@
 import { test, expect } from 'vitest'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import ReleaseParser from '../ReleaseParser.js'
+import ReleaseParser, { isValidGroup } from '../ReleaseParser.js'
 
 test( 'Import leaves String.prototype unchanged', () =>
 {
@@ -12,11 +12,68 @@ test( 'Import leaves String.prototype unchanged', () =>
 	expect( String.prototype.capitalizeWords ).toBeUndefined()
 })
 
+test( 'A group name can be validated without creating a parser', () =>
+{
+	expect( isValidGroup( 'PiRaTeS[TGx]' ) ).toBe( true )
+	expect( ReleaseParser.isValidGroup ).toBe( isValidGroup )
+})
+
+test( 'Group validation checks the whole input without extracting a release suffix', () =>
+{
+	expect( isValidGroup( 'Casino.Inc-iND' ) ).toBe( false )
+})
+
+test( 'Group validation rejects unsupported punctuation', () =>
+{
+	expect( isValidGroup( 'PRE!' ) ).toBe( false )
+})
+
+test( 'Group validation rejects a trailing newline', () =>
+{
+	expect( isValidGroup( 'DWM\n' ) ).toBe( false )
+})
+
+test( 'An empty string is not a group name', () =>
+{
+	expect( isValidGroup( '' ) ).toBe( false )
+})
+
+test( 'The missing group marker fails validation', () =>
+{
+	expect( isValidGroup( 'NOGRP' ) ).toBe( false )
+})
+
+test( 'Checking a different group leaves the current release unchanged', () =>
+{
+	const parser = ReleaseParser( 'Casino.Inc-iND', 'MP3' )
+	expect( parser.isValidGroup( '2_Birds_with_1_Stone' ) ).toBe( false )
+	expect( parser.hasValidGroup() ).toBe( true )
+	expect( parser.get( 'group' ) ).toBe( 'iND' )
+})
+
+test( 'Each parser checks its own release group', () =>
+{
+	const first = ReleaseParser( 'Casino.Inc-iND', 'MP3' )
+	const second = ReleaseParser( 'The.Equalizer.BDRiP.LD.GERMAN.x264-RELiABLE]', 'X264' )
+
+	expect( first.hasValidGroup() ).toBe( true )
+	expect( second.hasValidGroup() ).toBe( false )
+})
+
+test( 'An explicit null does not fall back to the parsed group', () =>
+{
+	const parser = ReleaseParser( 'Casino.Inc-iND', 'MP3' )
+	expect( parser.isValidGroup( null ) ).toBe( false )
+})
+
 test( 'Parser can start empty and process multiple releases independently', () =>
 {
 	const parser = ReleaseParser()
 	expect( parser.get( 'release' ) ).toBeNull()
 	expect( parser.get( 'section' ) ).toBeNull()
+	expect( parser.hasValidGroup() ).toBe( false )
+	expect( parser.isValidGroup( 'iND' ) ).toBe( true )
+	expect( parser.isValidGroup( parser.get( 'group' ) ) ).toBe( false )
 	expect( parser.isType( 'music' ) ).toBe( false )
 	expect( parser.toString() ).toBe( '' )
 

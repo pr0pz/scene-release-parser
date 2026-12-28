@@ -118,6 +118,7 @@ test( 'TV Sports - February 29 in a non-leap year', () =>
 	const parser = ReleaseParser( 'WWE.Experience.2009.02.29.PDTV.XviD-433', 'SPORTS' )
 
 	expect( parser.get( 'date' ) ).toBeNull()
+	expect( parser.get( 'group' ) ).toBe( '433' )
 	expect( parser.get( 'year' ) ).toBe( 2009 )
 })
 
@@ -145,6 +146,7 @@ test( 'NCAA matchup with a group that resembles a season', () =>
 	const parser = ReleaseParser( 'NCAA.Basketball.2009.02.17.Michigan.St.vs.Purdue.PDTV.XviD-T0nK4', 'TV-XViD' )
 
 	expect( parser.get( 'title' ) ).toBe( 'NCAA Basketball' )
+	expect( parser.get( 'group' ) ).toBe( 'T0nK4' )
 	expect( parser.get( 'titleExtra' ) ).toBe( 'Michigan St. vs. Purdue' )
 	expect( parser.get( 'flags' ) ).toBeNull()
 })
@@ -197,4 +199,22 @@ test( 'Repeated abbreviations each get one period', () =>
 	const parser = ReleaseParser( 'NCAA.Football.2009.11.07.Ohio.St.Vs.Penn.St.READNFO.720p.HDTV.x264-ESPN', 'TV-HD-X264' )
 
 	expect( parser.get( 'titleExtra' ) ).toBe( 'Ohio St. Vs. Penn St.' )
+})
+
+test( 'A trailing dot invalidates a sports group without changing the matchup', () =>
+{
+	const parser = ReleaseParser( 'NBA.04.17.1995.Bulls-Heat.XviD-BBV.', 'SPORTS' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Bulls-Heat' )
+})
+
+test( 'Sports title cleanup keeps the episode marker in a rejected group candidate', () =>
+{
+	// Synthetic boundary case. No matching NBA playoff episode found in PreDB.
+	const parser = ReleaseParser( 'NBA.Playoffs.Round-One.S01E02.720p.HDTV.x264', 'SPORTS' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+	expect( parser.get( 'title' ) ).toBe( 'NBA Playoffs Round-One' )
+	expect( parser.get( 'episode' ) ).toBe( 2 )
 })

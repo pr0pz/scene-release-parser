@@ -319,3 +319,68 @@ test( 'Norwegian is detected once PDTV identifies the HR flag', () =>
 	expect( parser.get( 'flags' ) ).toEqual( [ 'HR' ] )
 	expect( parser.get( 'language' ) ).toEqual( { no: 'Norwegian' } )
 })
+
+test( 'A lone separator is not a group', () =>
+{
+	const parser = ReleaseParser( 'The.Interpreter.PAL.NL.DVDr-.', 'DVDR' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+})
+
+test( 'A group with an unmatched closing bracket is rejected', () =>
+{
+	const parser = ReleaseParser( 'The.Equalizer.BDRiP.LD.GERMAN.x264-RELiABLE]', 'X264' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+})
+
+// Synthetic bracket variants of the release above. No matching suffixes found in PreDB.
+test( 'A group with an unmatched opening bracket is rejected', () =>
+{
+	const parser = ReleaseParser( 'The.Equalizer.BDRiP.LD.GERMAN.x264-[RELiABLE', 'X264' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+})
+
+test( 'A group with reversed brackets is rejected', () =>
+{
+	const parser = ReleaseParser( 'The.Equalizer.BDRiP.LD.GERMAN.x264-RELiABLE]TGx[', 'X264' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+})
+
+test( 'A group with two bracket pairs is rejected', () =>
+{
+	const parser = ReleaseParser( 'The.Equalizer.BDRiP.LD.GERMAN.x264-[RELiABLE][TGx]', 'X264' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+})
+
+test( 'A group with nested brackets is rejected', () =>
+{
+	const parser = ReleaseParser( 'The.Equalizer.BDRiP.LD.GERMAN.x264-RELiABLE[[TGx]]', 'X264' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+})
+
+test( 'A group with an empty bracket pair is rejected', () =>
+{
+	const parser = ReleaseParser( 'The.Equalizer.BDRiP.LD.GERMAN.x264-RELiABLE[]', 'X264' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+})
+
+test( 'A bracketed group needs at least one letter or digit', () =>
+{
+	const parser = ReleaseParser( 'The.Equalizer.BDRiP.LD.GERMAN.x264-[._]', 'X264' )
+
+	expect( parser.get( 'group' ) ).toBe( 'NOGRP' )
+})
+
+test( 'WATCHi(N)T preserves parentheses inside the group name', () =>
+{
+	const parser = ReleaseParser( 'Delicatessen.1991.GERMAN.DVDRIP.X264-WATCHi(N)T', 'X264' )
+
+	expect( parser.get( 'group' ) ).toBe( 'WATCHi(N)T' )
+	expect( parser.hasValidGroup() ).toBe( true )
+})

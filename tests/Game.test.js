@@ -198,3 +198,19 @@ test( 'A PS2 disc takes precedence over a sports match', () =>
 	expect( parser.get( 'type' ) ).toBe( 'Game' )
 	expect( parser.get( 'section' ) ).toBe( 'PS2' )
 })
+
+test( 'The (32) group keeps the preceding region out of the game title', () =>
+{
+	const parser = ReleaseParser( 'NHL_2K2_(Usa)-(32)', 'GAMES' )
+
+	expect( parser.get( 'group' ) ).toBe( '(32)' )
+	expect( parser.get( 'title' ) ).toBe( 'NHL 2K2' )
+})
+
+test( 'The (64) group allows a preceding language tag', () =>
+{
+	const parser = ReleaseParser( 'Columns_Crown_(Usa)-(64)', 'GAMES' )
+
+	expect( parser.get( 'group' ) ).toBe( '(64)' )
+	expect( parser.get( 'language' ) ).toEqual( { en: 'English' } )
+})

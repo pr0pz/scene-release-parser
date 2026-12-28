@@ -248,3 +248,19 @@ test( 'Uppercase titles capitalize both parts of a hyphenated word', () =>
 
 	expect( parser.get( 'title' ) ).toBe( 'Avanti Corp Star-Hspice' )
 })
+
+test( 'A short five-part group preserves the preceding language tag', () =>
+{
+	const parser = ReleaseParser( 'Halo.The.Master.Chief.Collection.Update.1.MULTi2-x.X.RIDDICK.X.x', 'APPS-0DAY' )
+
+	expect( parser.get( 'group' ) ).toBe( 'x.X.RIDDICK.X.x' )
+	expect( parser.get( 'language' ) ).toEqual( { multi: 'Multilingual' } )
+})
+
+test( 'The (c)rime exception preserves the original capitalization', () =>
+{
+	const parser = ReleaseParser( 'AmplitubeVST.v1.0.Factory.Presets.for.LAP-(c)Rime', 'APPS' )
+
+	expect( parser.get( 'group' ) ).toBe( '(c)Rime' )
+	expect( parser.hasValidGroup() ).toBe( true )
+})

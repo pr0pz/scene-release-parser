@@ -43,6 +43,26 @@ const emptyData = {
 };
 
 /**
+ * Validate the entire group name without parsing a release.
+ *
+ * @param {string|null} group
+ * @return {boolean}
+ */
+export const isValidGroup = ( group ) =>
+{
+	if ( typeof group !== 'string' || group === '' || group === 'NOGRP' ) return false;
+	if ( /^[a-z0-9]+$/i.test( group ) ) return true;
+	if ( group.includes( '(' ) ) return patterns.GROUPS_WITH_PARENTHESES.includes( group.toLowerCase() );
+	if ( /^[._]|[._]$/.test( group ) || !/[a-z0-9]/i.test( group ) ) return false;
+
+	// Allow one non-empty bracket pair, as in [NoFS] or PiRaTeS[TGx].
+	if ( !/^[\w.]*(?:\[[\w.]+\][\w.]*)?$/.test( group ) ) return false;
+
+	// Long suffixes with many parts often contain the title or release metadata.
+	return group.length < 20 || group.split( /[._]+/, 5 ).length <= 4;
+};
+
+/**
  * ReleaseParser - A library for parsing scene release names.
  *
  * @author Wellington Estevo
@@ -360,15 +380,8 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 	 */
 	const parseGroup = () =>
 	{
-		const matches = releaseName.match( toRegExp( patterns.REGEX_GROUP ) );
-
-		if ( matches?.[1] )
-		{
-			set( 'group', matches[1] );
-			return;
-		}
-
-		set( 'group', 'NOGRP' );
+		const group = releaseName.match( toRegExp( patterns.REGEX_GROUP ) )?.[1];
+		set( 'group', isValidGroup( group ) ? group : 'NOGRP' );
 	};
 
 	/**
@@ -1227,7 +1240,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 			// regexUsed = 'REGEX_TITLE_TV'
 
 			// Remove groups like T0nK4 before cleanup replaces the group separator.
-			const episodeTitle = type === 'sports'
+			const episodeTitle = type === 'sports' && get( 'group' ) !== 'NOGRP'
 				? releaseNameCleaned.replace( toRegExp( patterns.REGEX_GROUP ), '' )
 				: releaseNameCleaned;
 			const releaseNameNoYear = cleanup( episodeTitle, [ 'disc', 'format', 'year' ] );
@@ -1869,8 +1882,8 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 					break;
 
 				case 'group':
-					// REGEX_GROUP accepts word characters, dots and square brackets.
-					attributes.push( informationValue.replace( /[.[\]]/g, '\\$&' ) );
+					// Match punctuation in a group name literally.
+					attributes.push( informationValue.replace( /[.()[\]]/g, '\\$&' ) );
 					break;
 
 				case 'language':
@@ -2118,6 +2131,8 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		has,
 		hasAttribute,
 		isType,
+		hasValidGroup: () => isValidGroup( get( 'group' ) ),
+		isValidGroup,
 		toString,
 	};
 	return parse( releaseName, section );
@@ -2134,5 +2149,7 @@ const trimChars = ( text, char ) => text.replace( new RegExp( `^[${char}]+|[${ch
 const isNumeric = ( text ) => /^\d+$/.test( text );
 const capitalizeWords = ( text ) => text.toLowerCase().replace( /\b[a-z]/g, ( char ) => char.toUpperCase() );
 const capitalizeWord = ( text ) => `${text.charAt( 0 ).toUpperCase()}${text.slice( 1 )}`;
+
+ReleaseParser.isValidGroup = isValidGroup;
 
 export default ReleaseParser;
