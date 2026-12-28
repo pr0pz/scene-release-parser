@@ -1,6 +1,8 @@
 import patterns from './ReleasePatterns.js';
 
 const asArray = ( value ) => ( Array.isArray( value ) ? value : [ value ] );
+const isNonMobileOs = ( os ) => !patterns.OS_MOBILE.includes( os );
+const numericDate = new RegExp( `[._(-]${patterns.REGEX_DATE}[._)-]`, 'i' );
 const movieSuffix = new RegExp( `\\.${patterns.REGEX_YEAR_SIMPLE}\\.[^-]+-\\w+$`, 'i' );
 const sports = new RegExp( `^(?:${patterns.SPORTS.join( '|' )})[._]`, 'i' );
 const bookwareProvider = new RegExp( `^(?:${patterns.BOOKWARE.join( '|' )})[._-]`, 'i' );
@@ -44,7 +46,7 @@ const emptyData = {
  * ReleaseParser - A library for parsing scene release names.
  *
  * @author Wellington Estevo
- * @version 1.10.1
+ * @version 1.11.0
  *
  * @module ReleaseParser
  * @param {string} [releaseName] - Original release name.
@@ -207,9 +209,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 
 	const parseDate = () =>
 	{
-		// Check for normal date
-		const regex = toRegExp( `/[._(-]${patterns.REGEX_DATE}[._)-]/i` );
-		let matches = releaseName.match( regex );
+		let matches = releaseName.match( numericDate );
 
 		let day, month, year;
 
@@ -475,9 +475,15 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 	{
 		if ( isType( 'bookware' ) ) return;
 
-		const os = parseAttribute( patterns.OS );
+		let os = parseAttribute( patterns.OS );
 		if ( !os ) return;
 
+		// Phone names in desktop utilities often describe the supported device.
+		if ( Array.isArray( os ) && !isPdaGroup() )
+		{
+			const desktop = os.filter( isNonMobileOs );
+			if ( desktop.length ) os = desktop.length === 1 ? desktop[0] : desktop;
+		}
 		set( 'os', os );
 	};
 
@@ -639,6 +645,21 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		return false;
 	};
 
+	const isPdaGroup = () => get( 'group' ).toUpperCase().endsWith( 'PDA' );
+
+	const isMobile = () =>
+	{
+		if ( has( 'device' ) ) return patterns.SECTION_DEVICES[get( 'device' )] === 'APPS-MOBiLE';
+
+		const format = get( 'format' );
+		if ( format === 'Java Platform, Micro Edition' ) return true;
+		if ( format === 'Java' && isPdaGroup() ) return true;
+
+		return hasAttribute( patterns.OS_MOBILE, 'os' )
+			&& !hasAttribute( patterns.formatsVideo, 'format' )
+			&& ( !has( 'resolution' ) || has( 'version' ) );
+	};
+
 	/**
 	 * Parse the release type by section.
 	 *
@@ -647,14 +668,43 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 	 */
 	const parseType = ( section ) =>
 	{
-		// 1st: guesss type by rls name
-		let type = guessTypeByParsedAttributes();
-		// 2nd: no type found? guess by section
-		type = !type ? guessTypeBySection( section ) : type;
-		// 3rd: set parsed type or default to Movie
-		type = !type ? 'Movie' : type;
+		// PPC also denotes PowerPC or a video encoded for playback on a Pocket PC.
+		if (
+			get( 'device' ) === 'Pocket PC'
+			&& (
+				( !isPdaGroup() && asArray( get( 'os' ) ?? [] ).some( isNonMobileOs ) )
+				|| hasAttribute( [ 'DVDRip', 'BDRip', 'DVB', 'HDTV' ], 'source' )
+				|| has( 'resolution' )
+				|| hasAttribute( patterns.formatsVideo, 'format' )
+			)
+		) set( 'device', null );
 
-		set( 'type', type );
+		// Trainer can be part of an episode title or an artist's name.
+		if (
+			hasAttribute( 'TRAiNER', 'flags' )
+			&& (
+				hasAttribute( patterns.formatsVideo, 'format' )
+				|| hasAttribute( [ 'DVDR', 'Bluray' ], 'format' )
+				// Require an explicit season marker here, since 4x4 also occurs in game names.
+				|| ( has( 'episode' ) && releaseName.match( toRegExp( patterns.REGEX_SEASON ) )?.[1] )
+				|| hasAttribute( patterns.formatsMusic, 'format' )
+				|| ( has( 'year' ) && has( 'source' ) && !has( 'device' ) && isType( 'music' ) )
+			)
+		) removeFlag( 'TRAiNER' );
+
+		let type = guessTypeByParsedAttributes();
+		// Screen sizes can resemble episodes, and PDA app names can contain video tags like HDR.
+		if (
+			( [ '', 'App', 'Game', 'TV' ].includes( type ) || ( type === 'Movie' && isPdaGroup() ) )
+			&& isMobile()
+		)
+		{
+			type = 'App';
+			set( 'season', null );
+			set( 'episode', null );
+		}
+
+		set( 'type', type || guessTypeBySection( section ) || 'Movie' );
 	};
 
 	/**
@@ -749,7 +799,12 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 			}
 			else if ( has( 'episode' ) && has( 'season' ) )
 			{
-				type = 'TV';
+				// The NxN season pattern also matches pressing sizes such as 2x12.
+				const vinyl = hasAttribute( patterns.SOURCES_VINYL, 'source' )
+					&& !has( 'resolution' )
+					&& ( !has( 'format' ) || hasAttribute( patterns.formatsMusic, 'format' ) )
+					&& releaseName.match( toRegExp( patterns.REGEX_SEASON ) )?.[2];
+				type = vinyl ? 'Music' : 'TV';
 			}
 			else if (
 				has( 'resolution' )
@@ -829,10 +884,19 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		{
 			type = has( 'resolution' ) ? 'MusicVideo' : 'Music';
 		}
-		// Has date and a resolution? probably TV
-		else if ( has( 'date' ) && has( 'resolution' ) )
+		// Dated WEB broadcasts can omit the resolution.
+		else if (
+			has( 'date' )
+			&& (
+				has( 'resolution' )
+				|| (
+					get( 'source' ) === 'WEB'
+					&& hasAttribute( patterns.formatsVideo, 'format' )
+					&& numericDate.test( releaseName )
+				)
+			)
+		)
 		{
-			// Default to TV
 			type = 'TV';
 		}
 		// Not TV, so first check for movie related flags
@@ -930,7 +994,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 			if ( format === 'XViD' ) return 'TV-XViD';
 
 			let result = 'TV';
-			if ( source && source !== 'BLURAY' ) result += '-' + source;
+			if ( source === 'WEB' ) result += '-WEB';
 			result += hd;
 			if ( format && ![ 'VCD', 'SVCD', 'AVC', 'MP3', 'FLAC' ].includes( format ) ) result += '-' + format;
 			if ( result === 'TV-WEB' || result === 'TV-X265' ) return 'TV';
@@ -963,17 +1027,19 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		if ( type === 'Game' || type === 'App' )
 		{
 			if ( device ) return device;
+			if ( hint === 'APPS-MOBiLE' || isMobile() ) return 'APPS-MOBiLE';
 			if ( type === 'Game' )
 			{
 				if ( zeroDay ) return 'GAMES-0DAY';
+				if ( hasAttribute( [ 'TRAiNER', 'DOX', 'Update' ], 'flags' ) ) return 'GAMES-DOX';
 				if ( hint && get( 'version' ) && !releaseName.toLowerCase().includes( hint.toLowerCase() ) )
 					return 'GAMES-DOX';
 				return 'GAMES';
 			}
 
+			if ( hint === 'GAMES-DOX' && hasAttribute( 'KEYGEN', 'flags' ) && patterns.GROUPS_APPS.includes( group ) )
+				return 'APPS';
 			if ( !zeroDay && hint.includes( 'GAMES' ) ) return hint;
-			if ( [ 'Android', 'BlackBerry', 'iOS', 'PalmOS', 'Symbian', 'WebOS' ].includes( get( 'os' ) ) )
-				return 'APPS-MOBiLE';
 			return zeroDay ? 'APPS-0DAY' : 'APPS';
 		}
 
@@ -1558,6 +1624,13 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 				if ( type === 'format' || type === 'resolution' ) return attrKey;
 				if ( type === 'source' )
 				{
+					// Vinyl can occur in an episode title before the actual video source.
+					if (
+						patterns.SOURCES_VINYL.includes( attrKey )
+						&& has( 'season' ) && has( 'episode' )
+						&& hasAttribute( patterns.formatsVideo, 'format' )
+					) continue;
+
 					// Stan can be a player's first name. Keep it only if no later source matches.
 					if ( attrKey !== 'Stan' || !/\.vs\./i.test( releaseName ) || !isType( 'sports' ) )
 						return attrKey;
@@ -1717,12 +1790,14 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 					// Exception for OS
 					if ( information === 'os' ) value = `(?:for[._-])?${value}`;
 
-					let regexPattern = `/[._(-]${value}[._)-]/i`;
+					// A repeated device tag can otherwise become part of the version.
+					const flags = information === 'device' ? 'gi' : 'i';
+					let regexPattern = `/[._(-]${value}[._)-]/${flags}`;
 
-					// Remove $ from specific patterns
-					if ( value.includes( '$' ) )
+					// Only a trailing $ marks a group suffix. Keep anchors inside lookaheads.
+					if ( value.endsWith( '$' ) )
 					{
-						value = value.replace( '$', '' );
+						value = value.slice( 0, -1 );
 						regexPattern = `/[._-]${value}-(?:[\\w.-]+){1,2}$/i`;
 					}
 
@@ -2017,6 +2092,9 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 			if ( before.length !== after.length || after.some( ( flag, i ) => flag !== before[i] ) ) parseLanguage();
 		}
 
+		// Normalize legacy hints before using them as type or section fallbacks.
+		if ( /^0DAY$/i.test( section ) ) section = 'APPS-0DAY';
+		else if ( /^TV-WEB-SD-X264$/i.test( section ) ) section = 'TV-WEB-X264';
 		parseType( section );
 		if ( get( 'type' ) === 'Music' )
 		{

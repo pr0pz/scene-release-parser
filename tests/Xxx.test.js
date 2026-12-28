@@ -53,6 +53,7 @@ test( 'XXX #4 - VR180 with 3630p resolution', () =>
 
 	expect( parser.get( 'flags' ) ).toEqual( [ 'VR180', 'XXX' ] )
 	expect( parser.get( 'resolution' ) ).toBe( '3630p' )
+	expect( parser.get( 'section' ) ).toBe( 'XXX-HD' )
 })
 
 test( 'XXX #5 - Hyphenated imageset publisher takes precedence over music', () =>

@@ -128,6 +128,112 @@ test( 'Mobile OS selects the mobile section without a device', () =>
 	expect( parser.get( 'section' ) ).toBe( 'APPS-MOBiLE' )
 })
 
+test( 'iPad suffix identifies iOS software despite a 0day hint', () =>
+{
+	const parser = ReleaseParser( 'Autodesk.Inc.SketchBook.Pro.v1.3.3.iPad-Lz0PDA', 'APPS-0DAY' )
+
+	expect( parser.get( 'os' ) ).toBe( 'iOS' )
+	expect( parser.get( 'type' ) ).toBe( 'App' )
+	expect( parser.get( 'section' ) ).toBe( 'APPS-MOBiLE' )
+})
+
+test( 'iPad followed by iPod Touch identifies iOS software', () =>
+{
+	const parser = ReleaseParser( 'Bug.Princess.2.v1.0.4.iPad.iPod.Touch-oNePiEcEPDA', 'APPS-0DAY' )
+
+	expect( parser.get( 'os' ) ).toBe( 'iOS' )
+	expect( parser.get( 'section' ) ).toBe( 'APPS-MOBiLE' )
+})
+
+test( 'HDR in a PDA camera app name keeps the iPad classification', () =>
+{
+	const parser = ReleaseParser( 'Lucky.Clan.Top.Camera.HDR.and.Slow.Shutter.for.iPad.v4.1.iPad-Lz0PDA', 'APPS-0DAY' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Lucky Clan Top Camera HDR and Slow Shutter for iPad' )
+	expect( parser.get( 'type' ) ).toBe( 'App' )
+	expect( parser.get( 'section' ) ).toBe( 'APPS-MOBiLE' )
+})
+
+test( 'iPad inside a desktop product name stays in the title', () =>
+{
+	const parser = ReleaseParser( 'Xilisoft.iPad.Magic.Platinum.v5.7.16.Incl.Keygen-AMPED', 'APPS-0DAY' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Xilisoft iPad Magic Platinum' )
+	expect( parser.get( 'os' ) ).toBeNull()
+	expect( parser.get( 'section' ) ).toBe( 'APPS-0DAY' )
+})
+
+test( 'Desktop OS takes precedence over a phone in the product name', () =>
+{
+	const parser = ReleaseParser( 'AnyMP4.iPhone.Data.Recovery.v7.3.28.for.MacOSX-BEAN', 'APPS-0DAY' )
+
+	expect( parser.get( 'title' ) ).toBe( 'AnyMP4 iPhone Data Recovery' )
+	expect( parser.get( 'os' ) ).toBe( 'macOS' )
+	expect( parser.get( 'section' ) ).toBe( 'APPS-0DAY' )
+})
+
+test( 'PDA release retains PalmOS alongside Windows without a section hint', () =>
+{
+	const parser = ReleaseParser( 'Dataviz.Documents.To.Go.Premium.v9.000.Italian.WinALL.PalmOS5.Regged.Read.NFO-BiNPDA' )
+
+	expect( parser.get( 'os' ) ).toEqual( [ 'PalmOS', 'Windows' ] )
+	expect( parser.get( 'section' ) ).toBe( 'APPS-MOBiLE' )
+})
+
+test( 'Pocket PC software stays in the mobile section', () =>
+{
+	const parser = ReleaseParser( 'Resco.mForms.DesignerClient.v.1.0.ALL.PPC.Retail-COREPDA', 'APPS-MOBiLE' )
+
+	expect( parser.get( 'device' ) ).toBe( 'Pocket PC' )
+	expect( parser.get( 'type' ) ).toBe( 'App' )
+	expect( parser.get( 'section' ) ).toBe( 'APPS-MOBiLE' )
+})
+
+test( 'Repeated PPC tags stay out of the version', () =>
+{
+	const parser = ReleaseParser( 'Ultimate.Car.PPC.v2.8.6.ARM.PPC.Cracked-aSxPDA', 'APPS-0DAY' )
+
+	expect( parser.get( 'version' ) ).toBe( '2.8.6' )
+	expect( parser.get( 'device' ) ).toBe( 'Pocket PC' )
+	expect( parser.get( 'section' ) ).toBe( 'APPS-MOBiLE' )
+})
+
+test( 'PPC on macOS identifies the processor', () =>
+{
+	const parser = ReleaseParser( 'VoodooPad.v2.5.3.Multilanguage.MacOSX.PPC.Cracked-HS', 'APPS-0DAY' )
+
+	expect( parser.get( 'os' ) ).toBe( 'macOS' )
+	expect( parser.get( 'device' ) ).toBeNull()
+	expect( parser.get( 'section' ) ).toBe( 'APPS-0DAY' )
+})
+
+test( 'J2ME screen dimensions are cleared from TV fields', () =>
+{
+	const parser = ReleaseParser( 'Glu.Mobile.Super.Political.Boxing.240x320.v1.0.4.S60v3.J2ME.Retail-BiNPDA' )
+
+	expect( parser.get( 'season' ) ).toBeNull()
+	expect( parser.get( 'episode' ) ).toBeNull()
+	expect( parser.get( 'type' ) ).toBe( 'App' )
+	expect( parser.get( 'section' ) ).toBe( 'APPS-MOBiLE' )
+})
+
+test( 'Keygen from an app group overrides a GAMES-DOX hint', () =>
+{
+	const parser = ReleaseParser( 'Understand.for.Jovial.v1.4.319.Solaris.Incl.Keygenerator-TMG', 'GAMES-DOX' )
+
+	expect( parser.get( 'type' ) ).toBe( 'App' )
+	expect( parser.get( 'section' ) ).toBe( 'APPS' )
+})
+
+test( 'SMS in an application name stays in the title', () =>
+{
+	const parser = ReleaseParser( 'MERCUR.SMS-Pager.Gateway.v1.1.incl.Keygen-iNTENSiON' )
+
+	expect( parser.get( 'title' ) ).toBe( 'MERCUR SMS-Pager Gateway' )
+	expect( parser.get( 'device' ) ).toBeNull()
+	expect( parser.get( 'section' ) ).toBe( 'APPS' )
+})
+
 test( 'Cover flag takes precedence over the app type', () =>
 {
 	const parser = ReleaseParser( 'SF.CD-Cover.v2.01.Win9xNT.Registered-TRPS' )

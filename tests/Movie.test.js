@@ -1,6 +1,15 @@
 import { test, expect } from 'vitest'
 import ReleaseParser from '../ReleaseParser.js'
 
+test( 'A month in a WEB movie title and the release year do not imply TV', () =>
+{
+	const parser = ReleaseParser( 'Goodbye.June.2025.POLISH.WEB.H264-FLAME', 'X264' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Goodbye June' )
+	expect( parser.get( 'type' ) ).toBe( 'Movie' )
+	expect( parser.get( 'section' ) ).toBe( 'X264' )
+})
+
 test( 'Movies #1', () =>
 {
 	const parser = ReleaseParser( 'Harry.Potter.und.die.Kammer.des.Schreckens.TS.Line.Dubbed.German.INTERNAL.VCD.CD2.REPACK-TGSC', 'Apps' )

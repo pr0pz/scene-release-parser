@@ -95,6 +95,62 @@ test( 'TV #6 - Old season + episode pattern: 2x14', () =>
 	expect( parser.get( 'type' ) ).toBe( 'TV' )
 })
 
+test( 'Dated WEB video without a resolution is TV', () =>
+{
+	const parser = ReleaseParser( 'Coronation.Street.2016.08.31.WEB.x264-HEAT', 'PRE' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Coronation Street' )
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'section' ) ).toBe( 'TV-WEB-X264' )
+})
+
+test( 'Legacy TV-WEB-SD-X264 hint resolves to TV-WEB-X264', () =>
+{
+	const parser = ReleaseParser( 'The.Simpsons.QC.S34E05.FRENCH.WEB.H264-BAWLS', 'TV-WEB-SD-X264' )
+
+	expect( parser.get( 'section' ) ).toBe( 'TV-WEB-X264' )
+})
+
+test( 'Vinyl in the episode title leaves the WEB source intact', () =>
+{
+	const parser = ReleaseParser( 'The.Bidding.Room.S06E07.Vintage.Bear.Signed.Vinyl.and.Swagger.Stick.1080p.WEBRip.x264-CBFM' )
+
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Vintage Bear Signed Vinyl and Swagger Stick' )
+	expect( parser.get( 'season' ) ).toBe( 6 )
+	expect( parser.get( 'episode' ) ).toBe( 7 )
+	expect( parser.get( 'source' ) ).toBe( 'WEB' )
+	expect( parser.get( 'section' ) ).toBe( 'TV-WEB-HD-X264' )
+})
+
+test( 'Trainer in an episode title keeps the TV classification', () =>
+{
+	const parser = ReleaseParser( 'Die.Wilden.Kerle.2012.S02E04.Team.ohne.Trainer.German.720p.Webrip.x264-TVKiDS', 'TV-WEB-HD-X264' )
+
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Team ohne Trainer' )
+	expect( parser.get( 'flags' ) ).toBeNull()
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'section' ) ).toBe( 'TV-WEB-HD-X264' )
+})
+
+test( 'Explicit episode markers disambiguate Trainer without a codec', () =>
+{
+	const parser = ReleaseParser( 'Blue.Bloods.S05E09.MUL.Trainer-LETME', 'TV' )
+
+	expect( parser.get( 'flags' ) ).toBeNull()
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'section' ) ).toBe( 'TV' )
+})
+
+test( 'PPC video retains the TV section', () =>
+{
+	const parser = ReleaseParser( 'Desperate.Housewives.S01E10.HDTV.XviD.PPC.REPACK-LTV', 'TV-XViD' )
+
+	expect( parser.get( 'device' ) ).toBeNull()
+	expect( parser.get( 'titleExtra' ) ).toBeNull()
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'section' ) ).toBe( 'TV-XViD' )
+})
+
 test( 'TV #7 - Whole season without episode', () =>
 {
 	const parser = ReleaseParser( 'Riverdale.US.S05.PROPER.FRENCH.WEB.x264-STRINGERBELL', 'tv' )
