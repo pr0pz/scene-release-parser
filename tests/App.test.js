@@ -112,6 +112,22 @@ test( 'Apps #9 - Win stuff', () =>
 	expect( parser.get( 'type' ) ).toBe( 'App' )
 })
 
+test( 'An app group identifies a video converter despite the MP4 format', () =>
+{
+	const parser = ReleaseParser( 'Xilisoft.MP4.Converter.v3.1.8.0720b.Regged-CGM', 'APPS-0DAY' )
+
+	expect( parser.get( 'type' ) ).toBe( 'App' )
+	expect( parser.get( 'section' ) ).toBe( 'APPS-0DAY' )
+})
+
+test( 'Navigation maps without a version or OS use the app group', () =>
+{
+	const parser = ReleaseParser( 'Garmin.City.Navigator.Europe.NTU.2022.20.MULTiLANGUAGE-NAViGON' )
+
+	expect( parser.get( 'type' ) ).toBe( 'App' )
+	expect( parser.get( 'section' ) ).toBe( 'APPS' )
+})
+
 test( 'App section retains the 0day hint', () =>
 {
 	const parser = ReleaseParser( 'ElectraSoft.32bit.Email.Broadcaster.v25.10.31.Incl.Keygen-RLTS', 'APPS-0DAY' )

@@ -11,6 +11,15 @@ test( 'Music #1', () =>
 	expect( parser.get( 'type' ) ).toBe( 'Music' )
 })
 
+test( 'An artist sharing a course provider name stays music without a course tag', () =>
+{
+	const parser = ReleaseParser( 'Truefire-Locked_Your_Love-(TFP086)-WEB-2020-KLIN', 'MP3-WEB' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Truefire' )
+	expect( parser.get( 'type' ) ).toBe( 'Music' )
+	expect( parser.get( 'source' ) ).toBe( 'WEB' )
+})
+
 test( 'Music #2', () =>
 {
 	const parser = ReleaseParser( 'Zenhiser.Prophet.5.FX.WAV-SONiTUS', '0day' )

@@ -86,6 +86,21 @@ test( 'Game - PSV before the group identifies the console', () =>
 	expect( parser.get( 'title' ) ).toBe( 'Spy Hunter' )
 })
 
+test( 'A Roman numeral before the console is part of the title', () =>
+{
+	const parser = ReleaseParser( 'Grand.Theft.Auto.V.PS3-DUPLEX', 'PS3' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Grand Theft Auto V' )
+	expect( parser.get( 'version' ) ).toBeNull()
+})
+
+test( 'V2 in the game name preserves the edition that follows', () =>
+{
+	const parser = ReleaseParser( 'Sniper.Elite.V2.Remastered.PS4-DUPLEX', 'PS4' )
+
+	expect( parser.get( 'title' ) ).toBe( 'Sniper Elite V2 Remastered' )
+})
+
 test( 'Game - Flags directly before the console stay out of the title', () =>
 {
 	const parser = ReleaseParser( 'LEGO_Movie_Videogame_DiRFiX_PROPER_PSV-TRSI', 'PSV' )
@@ -125,6 +140,14 @@ test( 'Game #5 - Dreamcast abbreviation DC', () =>
 test( 'Versioned game update with a section hint', () =>
 {
 	const parser = ReleaseParser( 'Surviving.Mars.Relaunched.Feeding.the.Future.Update.v1.1.1-RUNE', 'GAMES-DOX' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Game' )
+	expect( parser.get( 'section' ) ).toBe( 'GAMES-DOX' )
+})
+
+test( 'A game group identifies an update filed under APPS', () =>
+{
+	const parser = ReleaseParser( 'Doom.3.BFG.Edition.Update.v1.0.0.2-PLAYMAGiC', 'APPS' )
 
 	expect( parser.get( 'type' ) ).toBe( 'Game' )
 	expect( parser.get( 'section' ) ).toBe( 'GAMES-DOX' )
@@ -170,6 +193,14 @@ test( 'Trainer Simulator is part of the game title', () =>
 
 	expect( parser.get( 'title' ) ).toBe( 'Animal Trainer Simulator' )
 	expect( parser.get( 'flags' ) ).toBeNull()
+	expect( parser.get( 'section' ) ).toBe( 'GAMES' )
+})
+
+test( 'A game group alone identifies a release filed under PRE', () =>
+{
+	const parser = ReleaseParser( 'Ratchet.and.Clank.Quest.for.Booty-DUPLEX', 'PRE' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Game' )
 	expect( parser.get( 'section' ) ).toBe( 'GAMES' )
 })
 

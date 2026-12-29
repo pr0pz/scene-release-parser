@@ -6,6 +6,8 @@ const numericDate = new RegExp( `[._(-]${patterns.REGEX_DATE}[._)-]`, 'i' );
 const movieSuffix = new RegExp( `\\.${patterns.REGEX_YEAR_SIMPLE}\\.[^-]+-\\w+$`, 'i' );
 const sports = new RegExp( `^(?:${patterns.SPORTS.join( '|' )})[._]`, 'i' );
 const bookwareProvider = new RegExp( `^(?:${patterns.BOOKWARE.join( '|' )})[._-]`, 'i' );
+const monthNames = Object.values( patterns.MONTHS ).join( '|' );
+const bookwareVersion = patterns.REGEX_VERSION_BOOKWARE.replace( '%monthname%', monthNames );
 const languageTags = Object.entries( patterns.LANGUAGES ).map( ( [ code, names ] ) =>
 {
 	const aliases = asArray( names );
@@ -259,8 +261,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 			// Cleanup release name for better matching
 			const releaseNameCleaned = cleanup( releaseName, 'episode' );
 
-			const months = Object.values( patterns.MONTHS ).join( '|' );
-			const pattern = patterns.REGEX_DATE_MONTHNAME.replace( '%monthname%', months );
+			const pattern = patterns.REGEX_DATE_MONTHNAME.replace( '%monthname%', monthNames );
 			matches = releaseNameCleaned.match( toRegExp( `/[._-]${pattern}[._-]/i` ) );
 			if ( !matches ) return;
 
@@ -395,7 +396,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		if ( isType( 'bookware' ) )
 		{
 			// Cleanup release name for better matching
-			const regexPattern = `/[._-]${patterns.REGEX_VERSION_BOOKWARE}[._-]/i`;
+			const regexPattern = `/[._-]${bookwareVersion}[._-]/i`;
 			matches = get( 'release' ).match( toRegExp( regexPattern ) );
 		}
 		else if ( !isType( 'ebook' ) && !isType( 'abook' ) && !isType( 'music' ) )
@@ -429,7 +430,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 			const match = releaseName.match( bookwareProvider );
 			if ( !match ) return;
 
-			source = trimChars( match[0], '.' );
+			source = trimChars( match[0], '._-' );
 			if ( source === source.toUpperCase() ) source = capitalizeWords( source );
 		}
 		else
@@ -1445,12 +1446,39 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 		// Bookware
 		if ( type === 'bookware' )
 		{
-			// Setup regex pattern
+			// Only a known provider allows the group to end a title without a Bookware tag.
 			regexPattern = patterns.REGEX_TITLE_BOOKWARE;
+			if ( bookwareProvider.test( releaseName ) )
+			{
+				const provider = get( 'source' ).replace( /[.*+?^{}$()|[\]\\]/g, '\\$&' );
+				regexPattern = regexPattern.replace( '%source%', provider );
+				regexPattern = cleanupPattern( releaseNameCleaned, regexPattern, [ 'flags', 'group' ] );
+			}
 			// regexUsed = 'REGEX_TITLE_BOOKWARE'
 
-			// Cleanup release name for better matching
-			releaseNameCleaned = cleanup( releaseNameCleaned, [ 'language', 'version' ] );
+			// Match only the tag in the suffix, even if the course name contains the same language.
+			if ( has( 'language' ) )
+			{
+				const languages = {};
+				const pattern = cleanupPattern( releaseNameCleaned, patterns.REGEX_LANGUAGE_BOOKWARE, [ 'flags', 'group' ] );
+				for ( const [ code, name ] of Object.entries( get( 'language' ) ) )
+				{
+					const names = asArray( patterns.LANGUAGES[code] ).join( '|' );
+					const regex = toRegExp( pattern.replace( '%language_pattern%', names ) );
+					const match = releaseNameCleaned.match( regex );
+					if ( !match ) continue;
+
+					// A repeated word with identical casing can be the subject of the course.
+					const words = releaseNameCleaned.slice( 0, match.index ).split( /[._-]/ );
+					if ( words.includes( match[0].slice( 1 ) ) ) continue;
+
+					languages[code] = name;
+					// Keep the boundary so the preceding word cannot join the trailing flags.
+					releaseNameCleaned = releaseNameCleaned.replace( regex, '.' );
+				}
+				set( 'language', Object.keys( languages ).length ? languages : null );
+			}
+			releaseNameCleaned = cleanup( releaseNameCleaned, 'version' );
 
 			// Match title
 			matches = releaseNameCleaned.match( toRegExp( regexPattern ) );
@@ -1783,7 +1811,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 					case 'version':
 						if ( isType( 'bookware' ) )
 						{
-							attributes.push( patterns.REGEX_VERSION_BOOKWARE );
+							attributes.push( bookwareVersion );
 						}
 						else
 						{
@@ -2147,7 +2175,7 @@ const toRegExp = ( pattern ) =>
 
 const trimChars = ( text, char ) => text.replace( new RegExp( `^[${char}]+|[${char}]+$`, 'g' ), '' );
 const isNumeric = ( text ) => /^\d+$/.test( text );
-const capitalizeWords = ( text ) => text.toLowerCase().replace( /\b[a-z]/g, ( char ) => char.toUpperCase() );
+const capitalizeWords = ( text ) => text.toLowerCase().replace( /(?<=^|[ ._-])[a-z]/g, ( char ) => char.toUpperCase() );
 const capitalizeWord = ( text ) => `${text.charAt( 0 ).toUpperCase()}${text.slice( 1 )}`;
 
 ReleaseParser.isValidGroup = isValidGroup;

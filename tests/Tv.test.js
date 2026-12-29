@@ -95,6 +95,15 @@ test( 'TV #6 - Old season + episode pattern: 2x14', () =>
 	expect( parser.get( 'type' ) ).toBe( 'TV' )
 })
 
+test( 'Magazine in the series title does not imply an ebook', () =>
+{
+	const parser = ReleaseParser( 'People.Magazine.Investigates.S02E10.WEB.x264-CROSSFIT', 'TV-WEB-X264' )
+
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'title' ) ).toBe( 'People Magazine Investigates' )
+	expect( parser.get( 'section' ) ).toBe( 'TV-WEB-X264' )
+})
+
 test( 'Dated WEB video without a resolution is TV', () =>
 {
 	const parser = ReleaseParser( 'Coronation.Street.2016.08.31.WEB.x264-HEAT', 'PRE' )
@@ -141,12 +150,24 @@ test( 'Explicit episode markers disambiguate Trainer without a codec', () =>
 	expect( parser.get( 'section' ) ).toBe( 'TV' )
 })
 
+test( 'PPC video without a source is identified by its XviD format', () =>
+{
+	const parser = ReleaseParser( 'Miami.Vice.S01E19.XViD.PPC-POCKETEERS', 'TV-XViD' )
+
+	expect( parser.get( 'source' ) ).toBeNull()
+	expect( parser.get( 'format' ) ).toBe( 'XViD' )
+	expect( parser.get( 'device' ) ).toBeNull()
+	expect( parser.get( 'type' ) ).toBe( 'TV' )
+	expect( parser.get( 'section' ) ).toBe( 'TV-XViD' )
+})
+
 test( 'PPC video retains the TV section', () =>
 {
 	const parser = ReleaseParser( 'Desperate.Housewives.S01E10.HDTV.XviD.PPC.REPACK-LTV', 'TV-XViD' )
 
 	expect( parser.get( 'device' ) ).toBeNull()
 	expect( parser.get( 'titleExtra' ) ).toBeNull()
+	expect( parser.get( 'source' ) ).toBe( 'HDTV' )
 	expect( parser.get( 'type' ) ).toBe( 'TV' )
 	expect( parser.get( 'section' ) ).toBe( 'TV-XViD' )
 })
