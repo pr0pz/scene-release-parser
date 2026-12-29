@@ -805,7 +805,7 @@ const patterns = {
 		'WSX', // Supercross
 		'FIM[.](?:ewc|superbike|speedway|cev|isde|motocross|world)', // International Moto events
 		// Cycling
-		'Cycling.(?:volta|giro|tour|strade|paris|criterium|liege|fleche|amstel|la.vuelta)', // International
+		'Cycling.(?:volta|giro|tour|strade|paris|criterium|liege|fleche|amstel|la.vuelta|(?:uci.|uec.)?cyclo.cross)', // International
 		'giro.d.italia', // Italy
 		'la.vuelta.(?:a.espana.)?\\d{4}', // Spain
 		'tour.de.france.(?:femmes.)?\\d{4}.stage.?\\d+', // France

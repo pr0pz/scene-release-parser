@@ -218,3 +218,33 @@ test( 'Sports title cleanup keeps the episode marker in a rejected group candida
 	expect( parser.get( 'title' ) ).toBe( 'NBA Playoffs Round-One' )
 	expect( parser.get( 'episode' ) ).toBe( 2 )
 })
+
+test( 'Cyclo-cross with a year before the event', () =>
+{
+	const parser = ReleaseParser( 'Cycling.Cyclo.Cross.2026.UCI.World.Cup.Besancon.Men.Elite.1080p.WEB.h264-EPOWORKS', 'X264-HD' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Sports' )
+	expect( parser.get( 'section' ) ).toBe( 'SPORTS' )
+	expect( parser.get( 'title' ) ).toBe( 'Cycling Cyclo Cross' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'UCI World Cup Besancon Men Elite' )
+})
+
+test( 'UCI cyclo-cross with a year after the event', () =>
+{
+	const parser = ReleaseParser( 'Cycling.UCI.Cyclo.Cross.World.Cup.2026.Antwerpen.Men.Elite.1080p.WEB.h264-EPOWORKS', 'X264-HD' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Sports' )
+	expect( parser.get( 'section' ) ).toBe( 'SPORTS' )
+	expect( parser.get( 'title' ) ).toBe( 'Cycling UCI Cyclo Cross World Cup' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Antwerpen Men Elite' )
+})
+
+test( 'UEC cyclo-cross without a year', () =>
+{
+	const parser = ReleaseParser( 'Cycling.UEC.Cyclo.Cross.European.Championships.Men.Elite.1080p.WEB.h264-EPOWORKS', 'X264-HD' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Sports' )
+	expect( parser.get( 'section' ) ).toBe( 'SPORTS' )
+	expect( parser.get( 'title' ) ).toBe( 'Cycling UEC Cyclo Cross European Championships Men Elite' )
+	expect( parser.get( 'titleExtra' ) ).toBeNull()
+})
