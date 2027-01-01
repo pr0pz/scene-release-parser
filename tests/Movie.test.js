@@ -384,3 +384,30 @@ test( 'WATCHi(N)T preserves parentheses inside the group name', () =>
 	expect( parser.get( 'group' ) ).toBe( 'WATCHi(N)T' )
 	expect( parser.hasValidGroup() ).toBe( true )
 })
+
+test( 'An Olympic history film keeps its movie section', () =>
+{
+	const parser = ReleaseParser( 'The.Olympic.Games.as.They.Were.Practiced.in.Ancient.Greece.1924.720p.BluRay.x264-SUMMERX', 'X264-HD' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Movie' )
+	expect( parser.get( 'section' ) ).toBe( 'X264-HD' )
+	expect( parser.get( 'title' ) ).toBe( 'The Olympic Games as They Were Practiced in Ancient Greece' )
+})
+
+test( 'A documentary tag takes precedence over a SPORTS fallback', () =>
+{
+	const parser = ReleaseParser( 'WWE.C.04.Give.Miss.2006.Bootleg.DVDRip.2007.DOKU-SAW', 'SPORTS' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Movie' )
+	expect( parser.get( 'section' ) ).toBe( 'DOCU' )
+})
+
+test( 'A World Cup documentary keeps its title after the tournament year', () =>
+{
+	const parser = ReleaseParser( 'FIFA.World.Cup.2014.-.Road.to.Maracana.German.DOKU.WS.BDRiP.x264-TV4A', 'SPORTS' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Movie' )
+	expect( parser.get( 'section' ) ).toBe( 'DOCU' )
+	expect( parser.get( 'title' ) ).toBe( 'FIFA World Cup' )
+	expect( parser.get( 'titleExtra' ) ).toBe( 'Road to Maracana' )
+})

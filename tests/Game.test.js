@@ -245,3 +245,11 @@ test( 'The (64) group allows a preceding language tag', () =>
 	expect( parser.get( 'group' ) ).toBe( '(64)' )
 	expect( parser.get( 'language' ) ).toEqual( { en: 'English' } )
 })
+
+test( 'A world snooker game image has no tournament round', () =>
+{
+	const parser = ReleaseParser( 'World.Snooker.Championship.2005.Mini.Image-iND', 'GAMES' )
+
+	expect( parser.get( 'type' ) ).toBe( 'Game' )
+	expect( parser.get( 'section' ) ).toBe( 'GAMES' )
+})

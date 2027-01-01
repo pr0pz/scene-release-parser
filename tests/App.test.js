@@ -280,3 +280,19 @@ test( 'The (c)rime exception preserves the original capitalization', () =>
 	expect( parser.get( 'group' ) ).toBe( '(c)Rime' )
 	expect( parser.hasValidGroup() ).toBe( true )
 })
+
+test( 'A version number after v is not a Euro matchup', () =>
+{
+	const parser = ReleaseParser( 'EURO.Calc.v.1.6.PalmOS.PreRegged-CSCPDA', 'APPS-MOBiLE' )
+
+	expect( parser.get( 'type' ) ).toBe( 'App' )
+	expect( parser.get( 'section' ) ).toBe( 'APPS-MOBiLE' )
+})
+
+test( 'A GP number alone does not turn a software fix into a race', () =>
+{
+	const parser = ReleaseParser( 'f1.gp2.fix-rzr', 'APPS-0DAY' )
+
+	expect( parser.get( 'type' ) ).toBe( 'App' )
+	expect( parser.get( 'section' ) ).toBe( 'APPS-0DAY' )
+})

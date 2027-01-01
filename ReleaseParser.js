@@ -632,7 +632,7 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 	{
 		if ( !releaseName ) return false;
 
-		if ( type === 'sports' ) return sports.test( releaseName );
+		if ( type === 'sports' ) return sports.test( releaseName ) && !hasAttribute( 'Docu', 'flags' );
 		else if ( type === 'bookware' )
 		{
 			if ( hasAttribute( 'Tutorial', 'flags' ) ) return true;
@@ -961,6 +961,9 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 
 		for ( const type in patterns.TYPE )
 		{
+			// A SPORTS hint must not override a documentary tag.
+			if ( type === 'Sports' && hasAttribute( 'Docu', 'flags' ) ) continue;
+
 			for ( const pattern of asArray( patterns.TYPE[type] ) )
 			{
 				if ( new RegExp( pattern, 'i' ).test( section ) ) return type;
@@ -1091,6 +1094,10 @@ const ReleaseParser = /** @lends module:ReleaseParser */ ( releaseName = '', sec
 	{
 		let type = get( 'type' ).toLowerCase();
 		let releaseNameCleaned = releaseName.replace( /,/g, '' );
+
+		// Sports documentaries can put the film title after the competition year.
+		if ( type === 'movie' && hasAttribute( 'Docu', 'flags' ) && sports.test( releaseName ) )
+			type = 'sports';
 
 		// Main title vars
 		let [ title, titleExtra ] = '';
