@@ -68,7 +68,7 @@ export const isValidGroup = ( group ) =>
  * ReleaseParser - A library for parsing scene release names.
  *
  * @author Wellington Estevo
- * @version 1.11.0
+ * @version 1.12.0
  *
  * @module ReleaseParser
  * @param {string} [releaseName] - Original release name.

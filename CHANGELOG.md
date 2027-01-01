@@ -2,6 +2,27 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.12.0 - 2027-01-01
+
+### Added
+
+- Validate group names with `isValidGroup()` and check the parsed group with `hasValidGroup()`.
+- Recognize 18 more app groups and 19 more game groups.
+- Recognize more Bookware providers, including Coursera, DataCamp and Fireship.
+- Recognize more sports broadcasts, including cyclo-cross, netball and wrestling.
+
+### Fixed
+
+- Return `NOGRP` for malformed group names and misplaced title fragments.
+- Preserve group names with parentheses such as `WATCHi(N)T`.
+- Keep language names and C++ in course titles.
+- Separate provider names, update dates and disc tags from course titles.
+- Distinguish artists from Bookware providers with the same name.
+- Give documentary tags priority over sports names and section hints.
+- Preserve film titles after tournament years in sports documentaries.
+- Keep relay distances such as `4x100m` in event titles.
+- Preserve game titles such as `Grand Theft Auto V` and `Sniper Elite V2 Remastered`.
+
 ## 1.11.0 - 2026-12-28
 
 ### Added
