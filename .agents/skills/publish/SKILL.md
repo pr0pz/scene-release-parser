@@ -28,7 +28,9 @@ git log --reverse --oneline "refs/tags/$base..HEAD"
 git diff "refs/tags/$base" HEAD
 ```
 
-Include the intended local changes too. Stop if the cumulative tree has no net changes. Keep the existing commits. Choose the requested version first, then a suitable prepared higher version, otherwise bump SemVer once (patch fixes, minor compatible features, major breaking changes). Maintenance releases must be the next patch on their own line. Check all remote tags, frozen branches, GitHub releases and npm versions for collisions. Report any conflict. Use bare `version=X.Y.Z` and `tag=v$version`.
+Include the intended local changes too. Stop if the cumulative tree has no net changes. Keep the existing commits. Choose the requested version first, then a suitable prepared higher version, otherwise bump SemVer once (patch fixes, minor compatible features, major breaking changes). Maintenance releases must be the next patch on their own line. Check all remote tags, frozen branches, GitHub releases and npm versions for collisions. Report any conflict. Use bare `version=X.Y.Z` and `tag=v$version` for stable releases.
+
+Only on explicit request on `main`, accept a prerelease suffix `-alpha.N`, `-beta.N` or `-rc.N` with a positive sequence number. Keep the latest stable base for cumulative notes. Show the full suffixed version, GitHub prerelease status and npm channel `next` in the approval. Never promote a prerelease to latest.
 
 Set `package.json` version. Keep the lockfile untracked. Update or add file-level `@version` only in added, changed or moved package sources since the base, including the CLI and type declarations.
 
