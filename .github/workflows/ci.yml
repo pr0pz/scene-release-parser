@@ -1,0 +1,56 @@
+name: CI
+on:
+  pull_request:
+    branches: [main, 'maint/*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: bash .github/scripts/check-package.sh "$RUNNER_TEMP/package"
+
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -B .github/scripts/test_release.py
+      - run: python3 .github/scripts/release.py inspect
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  required:
+    name: CI passed
+    needs: [test, validate]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: test "$TEST" = success && test "$VALIDATE" = success
+        env:
+          TEST: ${{ needs.test.result }}
+          VALIDATE: ${{ needs.validate.result }}

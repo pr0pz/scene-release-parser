@@ -1,4 +1,4 @@
 interface:
   display_name: "Publish Scene Release Parser"
-  short_description: "Review commits before GitHub and npm releases"
-  default_prompt: "Use $publish to prepare the next release-parser version and show the full commit message for my approval. Wait for separate approval to publish."
+  short_description: "Review and submit release PRs for current or older versions"
+  default_prompt: "Use $publish to prepare the next release-parser release. Show the complete commit message and wait for my approval before opening the PR with auto-merge and automatic publication."

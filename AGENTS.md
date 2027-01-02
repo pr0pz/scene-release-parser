@@ -14,4 +14,4 @@ This JavaScript library parses scene release names into metadata. An optional se
 - For development use Node.js 22.12+ on 22.x, 24.x or 26+. Run `npm install` for setup and `npm test` after changes. Shared rules can affect multiple categories.
 - Use `npm run debug -- "release" "section"` for a single example or `npm run debug -- --file` for local `tests/releases.txt`.
 - Use `$code-review` for code reviews and release readiness checks. Keep reviews read-only and show proposed fixes in chat.
-- Use `$publish` to prepare release previews and publish approved versions. Keep the existing lockfile policy.
+- Use `$publish` to preview and submit approved release PRs. Target `main` or `maint/X.Y.x`. GitHub Actions owns tags, permanent `versions/X.Y.Z` branches, packages and releases. Keep the existing lockfile policy.

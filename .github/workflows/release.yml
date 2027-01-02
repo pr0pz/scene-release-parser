@@ -1,0 +1,114 @@
+name: Release
+on:
+  push:
+    branches: [main, 'maint/*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  queue: max
+
+jobs:
+  inspect:
+    if: github.repository == 'pr0pz/scene-release-parser' && !github.event.created && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      version: ${{ steps.review.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: review
+        run: python3 .github/scripts/release.py inspect
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  build:
+    needs: inspect
+    if: needs.inspect.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      integrity: ${{ steps.pack.outputs.integrity }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.13.1'
+          package-manager-cache: false
+      - id: pack
+        run: bash .github/scripts/check-package.sh "$RUNNER_TEMP/package"
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/package/*.tgz
+          if-no-files-found: error
+          compression-level: 0
+
+  refs:
+    needs: [inspect, build]
+    if: needs.inspect.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 .github/scripts/release.py refs
+        env:
+          VERSION: ${{ needs.inspect.outputs.version }}
+
+  package:
+    needs: [inspect, refs, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.13.1'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/package
+      - run: python3 .github/scripts/release.py package
+        env:
+          VERSION: ${{ needs.inspect.outputs.version }}
+          INTEGRITY: ${{ needs.build.outputs.integrity }}
+          ARCHIVE: ${{ runner.temp }}/package/release-parser-${{ needs.inspect.outputs.version }}.tgz
+
+  release:
+    needs: [inspect, package]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 .github/scripts/release.py finish
+        env:
+          VERSION: ${{ needs.inspect.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
