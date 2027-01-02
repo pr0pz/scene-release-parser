@@ -13,6 +13,7 @@ REPO = "pr0pz/scene-release-parser"
 API = f"https://api.github.com/repos/{REPO}"
 NUMBER = r"(?:0|[1-9][0-9]*)"
 STABLE = re.compile(rf"{NUMBER}\.{NUMBER}\.{NUMBER}")
+VERSION = re.compile(rf"({STABLE.pattern})(?:-(alpha|beta|rc)\.([1-9][0-9]*))?")
 
 
 def require(ok, message):
@@ -38,14 +39,18 @@ def get(url, optional=False):
 
 
 def number(version):
-    require(STABLE.fullmatch(version), f"Invalid stable version: {version}")
-    return tuple(map(int, version.split(".")))
+    match = VERSION.fullmatch(version)
+    require(match, f"Invalid release version: {version}")
+    core, stage, sequence = match.groups()
+    rank = ("alpha", "beta", "rc", None).index(stage)
+    return (*map(int, core.split(".")), rank, int(sequence or 0))
 
 
-def tags(*args):
+def tags(*args, include_previews=False):
+    pattern = VERSION if include_previews else STABLE
     result = {}
     for tag in git("tag", "--list", *args).splitlines():
-        if tag.startswith("v") and STABLE.fullmatch(tag[1:]):
+        if tag.startswith("v") and pattern.fullmatch(tag[1:]):
             result[number(tag[1:])] = tag
     return result
 
@@ -98,14 +103,14 @@ def validate(pr, target, parent, merge=None):
     base = baseline(target, parent)
     line = line_for(target)
     if line:
-        require(value[:2] == line and value[2] == number(base[1:])[2] + 1,
+        require(STABLE.fullmatch(version) and value[:2] == line and value[2] == number(base[1:])[2] + 1,
                 f"Expected the next patch on {target}")
     approved = subject.encode() + b"\n\n" + notes(base, version, head)
     require(message == approved, "Commit body does not match the reviewed changelog")
     subprocess.run(["git", "diff", "--check", f"refs/tags/{base}", head], check=True)
 
     # A retry may find its own tag, archive or GitHub release. Never replace one.
-    known = tags()
+    known = tags(include_previews="-" in version)
     for ref, url in [(f"refs/tags/{subject}", f"tags/{subject}"),
                      (f"refs/remotes/origin/versions/{version}", f"heads/versions/{version}")]:
         if ref in git("for-each-ref", "--format=%(refname)", ref).splitlines():
@@ -143,7 +148,7 @@ def inspect_event():
                 and p["base"]["ref"] == target and p["head"]["ref"].startswith("release/")]
     if not releases:
         subject = git("show", "-s", "--format=%s", parents[1])
-        require(not re.fullmatch(rf"v{STABLE.pattern}", subject), "Release PR not found for merge")
+        require(not re.fullmatch(rf"v{VERSION.pattern}", subject), "Release PR not found for merge")
         return
     require(len(releases) == 1, "Ambiguous release PR")
     version = validate(releases[0], target, event["before"], merge)
@@ -169,7 +174,7 @@ def refs(version, sha, create=False):
 def check_release(release, version, body):
     require(release["name"] == release["tag_name"] == f"v{version}"
             and release["body"].replace("\r\n", "\n").rstrip() == body.rstrip()
-            and not release["draft"] and not release["prerelease"],
+            and not release["draft"] and release["prerelease"] == ("-" in version),
             "Existing GitHub release differs from approved content")
     print(release["html_url"])
 
@@ -184,10 +189,12 @@ def finish(version, sha):
     release = get(url, optional=True)
     if not release:
         latest = get(f"{API}/releases/latest", optional=True)
-        promote = number(version) >= max(tags()) and (
+        preview = "-" in version
+        promote = not preview and number(version) >= max(tags()) and (
             not latest or number(version) >= number(latest["tag_name"].removeprefix("v")))
         subprocess.run(["gh", "release", "create", tag, "--repo", REPO, "--verify-tag",
-                        "--title", tag, "--notes-file", "-", f"--latest={str(promote).lower()}"],
+                        "--title", tag, "--notes-file", "-", f"--latest={str(promote).lower()}",
+                        f"--prerelease={str(preview).lower()}"],
                        input=body + "\n", text=True, check=True)
         release = get(url)
     check_release(release, version, body)
@@ -202,6 +209,8 @@ def registry_preflight(version, merge, tagged):
 
 
 def channel_for(version, latest):
+    if "-" in version:
+        return "next"
     value = number(version)
     prefix = ".".join(version.split(".")[:2])
     return "latest" if value >= max(max(tags()), number(latest)) \
@@ -225,7 +234,7 @@ def package(version, sha):
         require(current["dist"]["integrity"] == integrity, "npm version conflict")
         if previous and number(previous) > value:
             return  # A newer release has already advanced this channel.
-        if channel != "latest" and not previous:
+        if channel.startswith("legacy-") and not previous:
             return  # This version may have been latest before a newer major.
     else:
         require(not previous or number(previous) < value, "Would rewind an npm dist-tag")

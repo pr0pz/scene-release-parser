@@ -10,9 +10,10 @@ const fail = ( message ) =>
 
 const [ base = '', version = '' ] = process.argv.slice( 2 )
 const semver = /^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/
-if ( !base.startsWith( 'v' ) || !semver.test( base.slice( 1 ) ) || !semver.test( version ) )
+const core = version.replace( /-(?:alpha|beta|rc)\.[1-9][0-9]*$/, '' )
+if ( !base.startsWith( 'v' ) || !semver.test( base.slice( 1 ) ) || !semver.test( core ) )
 	fail( 'Usage: node release-notes.js vPREVIOUS X.Y.Z' )
-if ( version.localeCompare( base.slice( 1 ), 'en', { numeric: true } ) <= 0 )
+if ( core.localeCompare( base.slice( 1 ), 'en', { numeric: true } ) <= 0 )
 	fail( 'Version must increase.' )
 
 const pkg = JSON.parse( git( 'show', ':package.json' ) )
